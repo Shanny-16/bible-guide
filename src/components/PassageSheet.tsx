@@ -133,7 +133,7 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative z-10 flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-[20px] bg-cream shadow-xl transition-[transform,opacity] duration-300 ease-out sm:max-h-[80vh] sm:max-w-lg sm:rounded-[20px] ${
+        className={`relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-cream shadow-xl transition-[transform,opacity] duration-300 ease-out sm:max-h-[80dvh] sm:max-w-lg sm:rounded-[20px] ${
           visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
         }`}
       >

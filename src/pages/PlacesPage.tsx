@@ -3,6 +3,7 @@ import { PLACES, PLACE_ERAS } from '../data/places'
 import { BibleMap } from '../components/BibleMap'
 import { EraJumpBar } from '../components/EraJumpBar'
 import { IndexCard } from '../components/IndexCard'
+import { NoBreak } from '../components/NoBreak'
 
 export function PlacesPage() {
   useEffect(() => {
@@ -32,7 +33,9 @@ export function PlacesPage() {
           <section key={era.id} id={`era-${era.id}`} className="scroll-mt-16">
             <div className="rounded-card border border-major-deep/20 bg-major-soft px-4 py-3">
               <h2 className="font-heading text-lg font-semibold text-major-deep">{era.name}</h2>
-              <p className="text-sm text-major-deep/80">{era.dates}</p>
+              <p className="text-sm text-major-deep">
+                <NoBreak text={era.dates} />
+              </p>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
               {places.map((place) => (

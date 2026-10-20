@@ -58,7 +58,7 @@ export function CharactersList({ slug, section, onOpen }: CharactersListProps) {
               <button
                 type="button"
                 onClick={() => onOpen(c.where!.ref)}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-cream active:bg-cream"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-cream active:scale-[0.97] active:bg-cream"
               >
                 <BookOpenIcon className="h-3.5 w-3.5 shrink-0" />
                 ch. {c.where.label}

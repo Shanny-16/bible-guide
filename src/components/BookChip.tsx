@@ -15,7 +15,7 @@ export function BookChip({ slug }: BookChipProps) {
   return (
     <Link
       to={`/book/${book.slug}`}
-      className={`inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-sm font-semibold ${colors.bg} ${colors.text} transition-transform hover:-translate-y-0.5`}
+      className={`relative inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-sm font-semibold ${colors.bg} ${colors.text} transition-transform before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:-translate-y-0.5 active:scale-[0.97]`}
     >
       {book.name}
     </Link>

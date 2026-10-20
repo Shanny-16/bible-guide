@@ -19,11 +19,11 @@ export function SectionGroup({ section, books, isRead }: SectionGroupProps) {
           <h2 id={`section-${section.id}`} className={`font-heading text-lg font-semibold ${colors.text}`}>
             {section.name}
           </h2>
-          <span className={`text-sm font-medium ${colors.text} opacity-80`}>
+          <span className={`text-sm font-medium ${colors.text}`}>
             {books.length} {books.length === 1 ? 'book' : 'books'}
           </span>
         </div>
-        <p className={`mt-0.5 text-sm ${colors.text} opacity-80`}>{section.blurb}</p>
+        <p className={`mt-0.5 text-sm ${colors.text}`}>{section.blurb}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

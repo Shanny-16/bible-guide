@@ -33,7 +33,7 @@ export function RelatedSection({ slug }: RelatedSectionProps) {
             <Link
               key={p.slug}
               to={`/people/${p.slug}`}
-              className="inline-flex min-h-[36px] items-center rounded-full bg-wisdom-soft px-3 py-1 text-sm font-semibold text-wisdom-deep transition-transform hover:-translate-y-0.5"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-wisdom-soft px-3.5 py-1 text-sm font-semibold text-wisdom-deep transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
             >
               {p.name}
             </Link>
@@ -48,7 +48,7 @@ export function RelatedSection({ slug }: RelatedSectionProps) {
             <Link
               key={p.slug}
               to={`/places/${p.slug}`}
-              className="inline-flex min-h-[36px] items-center rounded-full bg-major-soft px-3 py-1 text-sm font-semibold text-major-deep transition-transform hover:-translate-y-0.5"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-major-soft px-3.5 py-1 text-sm font-semibold text-major-deep transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
             >
               {p.name}
             </Link>

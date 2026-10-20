@@ -10,15 +10,15 @@ interface VersionPickerProps {
 
 export function VersionPicker({ value, onChange, compact = false, id = 'bible-version' }: VersionPickerProps) {
   return (
-    <div className={compact ? 'inline-flex flex-col' : 'flex flex-col gap-1.5'}>
-      <label htmlFor={id} className={compact ? 'sr-only' : 'text-sm font-semibold text-ink'}>
+    <div className={compact ? 'inline-flex items-center gap-2' : 'flex flex-col gap-1.5'}>
+      <label htmlFor={id} className={compact ? 'text-sm font-semibold text-muted' : 'text-sm font-semibold text-ink'}>
         Bible version
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as VersionCode)}
-        className={`rounded-full border border-ink/15 bg-white text-ink ${compact ? 'h-11 px-3 text-sm' : 'h-12 px-4 text-base'}`}
+        className={`rounded-full border border-ink/15 bg-white text-ink ${compact ? 'h-11 px-3 text-base' : 'h-12 px-4 text-base'}`}
       >
         {BIBLE_VERSIONS.map((v) => (
           <option key={v.code} value={v.code}>

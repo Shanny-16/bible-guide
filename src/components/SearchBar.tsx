@@ -19,7 +19,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         autoComplete="off"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search a book, person or theme… e.g. Ruth, Elijah, covenant"
+        placeholder="Search the 66 books"
         className="h-12 w-full rounded-full border border-ink/15 bg-white pl-11 pr-11 text-base text-ink placeholder:text-muted focus-visible:border-major-deep"
       />
       {value && (

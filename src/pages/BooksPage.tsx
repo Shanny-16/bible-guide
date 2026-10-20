@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { BOOKS, SECTIONS } from '../data/books'
 import { filterBooks } from '../lib/search'
 import { useReadBooks } from '../lib/storage'
@@ -10,14 +11,32 @@ import { SectionGroup } from '../components/SectionGroup'
 import { InstallBanner } from '../components/InstallBanner'
 import { QuickLinksRow } from '../components/QuickLinksRow'
 
+/** "?t=ot" / "?t=nt" in the address, so Back and shared links keep the same list. */
+function testamentFromParam(value: string | null): TestamentFilter {
+  return value === 'ot' ? 'OT' : value === 'nt' ? 'NT' : 'ALL'
+}
+
 export function BooksPage() {
-  const [query, setQuery] = useState('')
-  const [testament, setTestament] = useState<TestamentFilter>('ALL')
+  const [params, setParams] = useSearchParams()
+  const [query, setQuery] = useState(() => params.get('q') ?? '')
+  const [testament, setTestament] = useState<TestamentFilter>(() => testamentFromParam(params.get('t')))
   const { readBooks, isRead } = useReadBooks()
 
   useEffect(() => {
     document.title = 'Bible Notes'
   }, [])
+
+  // Keep the search words and the testament switch in the address (replace, not push, so Back leaves the page).
+  // Slightly delayed while typing: some browsers limit how often the address may be rewritten.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams()
+      if (query.trim()) next.set('q', query)
+      if (testament !== 'ALL') next.set('t', testament.toLowerCase())
+      if (next.toString() !== window.location.search.replace(/^\?/, '')) setParams(next, { replace: true })
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [query, testament, setParams])
 
   const visibleBooks = useMemo(() => {
     const searched = filterBooks(BOOKS, query)
@@ -35,6 +54,7 @@ export function BooksPage() {
       {readBooks.length > 0 && <QuickLinksRow />}
 
       <div className="flex flex-col gap-3 pb-1 pt-2">
+        <p className="hidden text-[15px] text-muted sm:block">A simple guide to help you read God&apos;s Word</p>
         <SearchBar value={query} onChange={setQuery} />
         <TestamentToggle value={testament} onChange={setTestament} />
       </div>

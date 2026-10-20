@@ -75,7 +75,7 @@ export function Header() {
     >
       <div className="max-sm:contents sm:mx-auto sm:flex sm:max-w-4xl sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-1.5">
         <div ref={titleRef} className="px-4 pb-1.5 pt-3 sm:p-0">
-          <Link to="/" className="flex items-center gap-2.5 rounded-lg">
+          <Link to="/" className="relative flex items-center gap-2.5 rounded-lg before:absolute before:-inset-x-2 before:-inset-y-2 before:content-['']">
             <BookOpenIcon className="h-7 w-7 shrink-0 text-gospels-deep" />
             <div>
               <TitleTag className="font-heading text-xl font-semibold leading-tight text-ink sm:text-2xl">Bible Notes</TitleTag>
@@ -98,7 +98,7 @@ export function Header() {
                   key={item.to}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-[44px] shrink-0 items-center rounded-full px-2 text-sm font-semibold sm:px-3.5 transition-colors ${
+                  className={`flex min-h-[44px] shrink-0 items-center rounded-full px-2 text-sm font-semibold sm:px-3.5 transition active:scale-[0.97] ${
                     isActive ? 'bg-gospels-soft text-gospels-deep' : 'text-muted hover:bg-ink/5 hover:text-ink'
                   }`}
                 >
@@ -114,7 +114,7 @@ export function Header() {
             aria-label="Search"
             aria-haspopup="dialog"
             aria-expanded={searchOpen}
-            className={`-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors sm:-mr-1 ${
+            className={`-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.95] sm:-mr-1 ${
               searchOpen ? 'bg-gospels-soft text-gospels-deep' : 'text-muted hover:bg-ink/5 hover:text-ink'
             }`}
           >

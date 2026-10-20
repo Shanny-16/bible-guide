@@ -8,6 +8,7 @@ import { CharactersList } from '../components/CharactersList'
 import { ContextCard } from '../components/ContextCard'
 import { ExternalLink } from '../components/ExternalLink'
 import { InsightCard } from '../components/InsightCard'
+import { NoBreak } from '../components/NoBreak'
 import { PassageChip } from '../components/PassageChip'
 import { PassageSheet } from '../components/PassageSheet'
 import { VersionPicker } from '../components/VersionPicker'
@@ -18,7 +19,9 @@ function InfoCard({ label, value, accentClass }: { label: string; value: string;
   return (
     <div className={`rounded-card border-l-4 ${accentClass} bg-white p-4`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-1 text-[15px] leading-snug text-ink">{value}</p>
+      <p className="mt-1 text-[15px] leading-snug text-ink">
+        <NoBreak text={value} />
+      </p>
     </div>
   )
 }
@@ -45,6 +48,9 @@ export function BookPage() {
   const prevBook = BOOKS.find((b) => b.num === book.num - 1)
   const nextBook = BOOKS.find((b) => b.num === book.num + 1)
   const videos = bibleProjectVideos(book)
+  // Display only: a bare number is a chapter ("ch. 8"), or a verse in a one-chapter book ("v. 15"). "1:16-17" is left as is.
+  const passageLabel = (label: string) =>
+    label.includes(':') ? label : `${book.chapters === 1 ? 'v.' : book.slug === 'psalms' ? 'Ps.' : 'ch.'} ${label}`
 
   return (
     <div className="flex flex-col gap-6">
@@ -68,7 +74,7 @@ export function BookPage() {
           type="button"
           onClick={() => toggleRead(book.slug)}
           aria-pressed={read}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold transition active:scale-[0.97] ${
             read ? 'bg-minor-deep text-white' : 'border border-ink/15 bg-white text-ink hover:bg-ink/5'
           }`}
         >
@@ -79,7 +85,7 @@ export function BookPage() {
         <ExternalLink
           href={readBookUrl(book, version)}
           underline={false}
-          className="inline-flex min-h-[44px] items-center rounded-full bg-gospels-soft px-4 text-sm font-semibold text-gospels-deep"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-gospels-soft px-4 text-sm font-semibold text-gospels-deep transition active:scale-[0.97]"
         >
           Read on Bible Gateway
         </ExternalLink>
@@ -101,7 +107,7 @@ export function BookPage() {
         <h2 className="font-heading text-lg font-semibold text-ink">Key passages</h2>
         <div className="flex flex-wrap gap-2">
           {book.keyPassages.map((p) => (
-            <PassageChip key={p.ref} label={p.label} reference={p.ref} onOpen={setOpenRef} />
+            <PassageChip key={p.ref} label={passageLabel(p.label)} reference={p.ref} onOpen={setOpenRef} />
           ))}
         </div>
         <p className="text-xs text-muted">Tap a passage to read it here. Long passages may take a moment.</p>
@@ -128,7 +134,7 @@ export function BookPage() {
         {prevBook ? (
           <Link
             to={`/book/${prevBook.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 hover:bg-ink/5"
+            className="flex min-h-[44px] flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               <ArrowLeftIcon className="h-3.5 w-3.5" /> Previous
@@ -142,7 +148,7 @@ export function BookPage() {
         {nextBook ? (
           <Link
             to={`/book/${nextBook.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 text-right hover:bg-ink/5"
+            className="flex min-h-[44px] flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 text-right transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               Next <ArrowRightIcon className="h-3.5 w-3.5" />

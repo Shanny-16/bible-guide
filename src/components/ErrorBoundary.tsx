@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
+      <div className="mx-auto flex min-h-svh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
         <h1 className="font-heading text-2xl font-semibold text-ink">Something went wrong</h1>
         <p className="text-[15px] text-ink">
           Please reload the page. If it keeps happening, clearing this site&apos;s saved data usually fixes it.

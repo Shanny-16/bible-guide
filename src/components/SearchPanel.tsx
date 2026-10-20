@@ -6,7 +6,7 @@ import type { SearchHit } from '../lib/globalSearch'
 import { getImage } from '../lib/images'
 import { sectionColors } from '../lib/sectionColors'
 import { useModalLayer } from '../lib/useModalLayer'
-import { imageSrc } from './Figure'
+import { thumbSrc } from './Figure'
 import { BookOpenIcon, CloseIcon, SearchIcon } from './icons'
 
 interface SearchPanelProps {
@@ -37,7 +37,7 @@ function Thumb({ hit }: { hit: SearchHit }) {
     return (
       <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/10 bg-cream">
         {image ? (
-          <img src={imageSrc(image.file)} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={thumbSrc(image.file)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <BookOpenIcon className="h-4 w-4 text-ink/25" />
         )}

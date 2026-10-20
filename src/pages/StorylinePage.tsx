@@ -9,6 +9,7 @@ import {
   TIMELINE_ANCHORS,
 } from '../data/guide'
 import { useVersion } from '../lib/storage'
+import { NoBreak } from '../components/NoBreak'
 import { PassageChip } from '../components/PassageChip'
 import { PassageSheet } from '../components/PassageSheet'
 import { BookChip } from '../components/BookChip'
@@ -33,6 +34,7 @@ export function StorylinePage() {
       </section>
 
       <section className="flex flex-col gap-4">
+        <h2 className="sr-only">The story step by step</h2>
         <ol className="flex flex-col gap-0 md:flex-row md:flex-wrap md:gap-4">
           {STORYLINE.map((step, i) => (
             <li key={step.label} className="relative flex gap-3 pb-6 md:w-[calc(50%-0.5rem)] md:pb-0 lg:w-[calc(33.333%-0.7rem)]">
@@ -44,7 +46,9 @@ export function StorylinePage() {
               </div>
               <div className="flex flex-1 flex-col gap-1.5 rounded-card border border-ink/10 bg-white p-3.5 md:h-full">
                 <h3 className="font-heading text-base font-semibold text-ink">{step.label}</h3>
-                <p className="text-sm text-muted">{step.hint}</p>
+                <p className="text-sm text-muted">
+                  <NoBreak text={step.hint} />
+                </p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {step.books.map((slug) => (
                     <BookChip key={slug} slug={slug} />
@@ -69,9 +73,11 @@ export function StorylinePage() {
                 }`}
               >
                 <span className={`font-heading font-semibold sm:w-40 sm:shrink-0 ${bc ? 'text-history-deep' : 'text-major-deep'}`}>
-                  {anchor.when}
+                  <NoBreak text={anchor.when} />
                 </span>
-                <span className="text-[15px] text-ink">{anchor.what}</span>
+                <span className="text-[15px] text-ink">
+                  <NoBreak text={anchor.what} />
+                </span>
               </li>
             )
           })}
@@ -84,7 +90,9 @@ export function StorylinePage() {
           {COVENANTS.map((c) => (
             <div key={c.name} className="rounded-card border border-wisdom-deep/25 bg-white p-4">
               <h3 className="font-heading text-base font-semibold text-wisdom-deep">{c.name}</h3>
-              <p className="mt-1 text-sm text-ink">{c.summary}</p>
+              <p className="mt-1 text-sm text-ink">
+                <NoBreak text={c.summary} />
+              </p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {c.refs.map((ref) => (
                   <PassageChip key={ref} label={ref} reference={ref} onOpen={setOpenRef} />
@@ -118,7 +126,9 @@ export function StorylinePage() {
           {NT_CONNECTIONS.map((line) => (
             <li key={line} className="flex gap-2.5 rounded-card border border-paul-deep/20 bg-white px-4 py-3 text-[15px] text-ink">
               <span className="mt-0.5 text-paul-deep">•</span>
-              <span>{line}</span>
+              <span>
+                <NoBreak text={line} />
+              </span>
             </li>
           ))}
         </ul>
