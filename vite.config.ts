@@ -48,6 +48,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         // People/Places pictures are cached as they are viewed, not pre-downloaded on install.
         globIgnores: ['**/img/**'],
+        // The Paul study is its own static page: never answer /paul with the app's index.html.
+        navigateFallbackDenylist: [/^\/paul/],
         runtimeCaching: [
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/img/'),

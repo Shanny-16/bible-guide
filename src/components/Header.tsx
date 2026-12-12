@@ -8,8 +8,10 @@ const NAV_ITEMS = [
   { to: '/people', label: 'People' },
   { to: '/places', label: 'Places' },
   { to: '/storyline', label: 'Storyline' },
+  // A separate static page (public/paul/), so it is a plain link that loads the page, not an app route.
+  { to: '/paul', label: 'Paul', page: true },
   { to: '/about', label: 'About' },
-] as const
+] as const satisfies ReadonlyArray<{ to: string; label: string; page?: boolean }>
 
 /** Books is active on the home list and on every /book/... page; the others also cover their detail routes. */
 function isNavActive(to: string, pathname: string): boolean {
@@ -93,6 +95,16 @@ export function Header() {
           <nav aria-label="Main" className="-ml-2 flex min-w-0 flex-1 flex-nowrap gap-0 overflow-x-auto scrollbar-none sm:-ml-1 sm:flex-none sm:gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = isNavActive(item.to, pathname)
+              const linkClass = `flex min-h-[44px] shrink-0 items-center rounded-full px-2 text-sm font-semibold sm:px-3.5 transition active:scale-[0.97] ${
+                isActive ? 'bg-gospels-soft text-gospels-deep' : 'text-muted hover:bg-ink/5 hover:text-ink'
+              }`
+              if ('page' in item) {
+                return (
+                  <a key={item.to} href={item.to} className={linkClass}>
+                    {item.label}
+                  </a>
+                )
+              }
               return (
                 <Link
                   key={item.to}
