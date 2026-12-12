@@ -15,6 +15,39 @@ const J=[
 ];
 const JC=k=>`var(${(J.find(j=>j.k==k)||{}).c})`;
 
+// ----- Bible references: turn a structured reference string into ranges (or null if we are not sure)
+const BOOKS=[["Acts",28,["acts"]],["Luke",24,["luke"]],["Romans",16,["rom","romans"]],["1 Corinthians",16,["1 cor","1 corinthians"]],["2 Corinthians",13,["2 cor","2 corinthians"]],["Galatians",6,["gal","galatians"]],["Ephesians",6,["eph","ephesians"]],["Philippians",4,["phil","philippians"]],["Colossians",4,["col","colossians"]],["1 Thessalonians",5,["1 thess","1 thessalonians"]],["2 Thessalonians",3,["2 thess","2 thessalonians"]],["1 Timothy",6,["1 tim","1 timothy"]],["2 Timothy",4,["2 tim","2 timothy"]],["Titus",3,["titus"]],["Philemon",1,["phm","philemon"]]];
+const BK={};BOOKS.forEach(([n,c,al])=>{const o={name:n,n:c,one:c==1,q:n.toLowerCase().replace(/ /g,"+"),slug:n.toLowerCase().replace(/ /g,"-")};al.forEach(a=>{BK[a]=o})});
+const refMemo=new Map();
+function parseRef(s){
+  if(refMemo.has(s))return refMemo.get(s);
+  let r=null;try{r=parseRef0(s)}catch(e){r=null}
+  refMemo.set(s,r);return r;
+}
+function parseRef0(s){
+  const parts=String(s).replace(/[\u2013\u2014]/g,"-").split(";").map(x=>x.trim()),out=[];let b=null;
+  for(const p of parts){
+    if(!p)return null;
+    const m=p.match(/^((?:[123]\s*)?[A-Za-z]+)\.?(?:\s+(.*))?$/);
+    let rest=p;
+    if(m){b=BK[m[1].toLowerCase().replace(/^([123])\s*/,"$1 ")];if(!b)return null;rest=m[2]||""}
+    else if(!b)return null;
+    const t=rest.replace(/\s+/g,"");let q;
+    if(!t){if(!m)return null;out.push({b,c1:1,c2:b.n,v1:null,v2:null});continue}
+    if(q=t.match(/^(\d+)$/)){const a=+q[1];if(b.one){if(a<1)return null;out.push({b,c1:1,c2:1,v1:a,v2:a})}else{if(a<1||a>b.n)return null;out.push({b,c1:a,c2:a,v1:null,v2:null})}continue}
+    if(q=t.match(/^(\d+)-(\d+)$/)){const a=+q[1],e=+q[2];if(a<1||e<a)return null;if(b.one)out.push({b,c1:1,c2:1,v1:a,v2:e});else{if(e>b.n)return null;out.push({b,c1:a,c2:e,v1:null,v2:null})}continue}
+    if(q=t.match(/^(\d+):(\d+)$/)){const c=+q[1],v=+q[2];if(c<1||c>b.n||v<1)return null;out.push({b,c1:c,c2:c,v1:v,v2:v});continue}
+    if(q=t.match(/^(\d+):(\d+)-(\d+)$/)){const c=+q[1],v=+q[2],e=+q[3];if(c<1||c>b.n||v<1||e<v)return null;out.push({b,c1:c,c2:c,v1:v,v2:e});continue}
+    if(q=t.match(/^(\d+):(\d+)-(\d+):(\d+)$/)){const c=+q[1],v=+q[2],d=+q[3],e=+q[4];if(c<1||d>b.n||v<1||e<1||d<c||(d==c&&e<v))return null;out.push({b,c1:c,c2:d,v1:v,v2:e});continue}
+    if(q=t.match(/^(\d+):(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)+)$/)){const c=+q[1];if(c<1||c>b.n)return null;const list=q[2].split(",").map(x=>{const y=x.split("-").map(Number);return [y[0],y.length>1?y[1]:y[0]]});if(list.some(([a,e])=>a<1||e<a))return null;out.push({b,c1:c,c2:c,list});continue}
+    return null;
+  }
+  return out.length?out:null;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// a reference that opens the verse pop-up (plain text when we cannot read it with confidence)
+const refBtn=(s,cls)=>parseRef(s)?`<button type="button" class="rf${cls?" "+cls:""}" data-ref="${esc(s)}">${s}</button>`:(cls?`<span class="${cls}">${s}</span>`:s);
+
 // id, name, lat, lon, modern, wiki, background, events [journey, text, ref]
 const CT=[
 ["jer","Jerusalem",31.778,35.235,"Jerusalem","Jerusalem","The heart of Judaism and of the first church. The temple, rebuilt by Herod the Great, was one of the largest religious complexes in the Roman world. The apostles and James, the brother of Jesus, led the believers here.",[["e","Saul studies under Gamaliel and approves of Stephen's death","Acts 22:3; 8:1"],["e","First visit as a believer: 15 days with Peter","Gal 1:18"],["e","Brings famine relief with Barnabas","Acts 11:30"],["j2","The Jerusalem Council decides Gentiles need not be circumcised (just before this journey)","Acts 15"],["j3","Arrested in the temple after a riot","Acts 21:27–36"]]],
@@ -80,7 +113,8 @@ const SEAS=[["Mediterranean Sea",33.9,22.0],["Aegean Sea",39.2,25.0],["Black Sea
 
 // ----- map
 const svg=$("#svg"),NS="http://www.w3.org/2000/svg";
-let vb=[0,0,1200,800],cur="all",sel=null;
+let vb=[0,0,1200,800],cur="all",sel=null,zoomed=false,tok=0,lastH=null;
+const compactMQ=matchMedia("(max-width:759px)"),compact=()=>compactMQ.matches,reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 $("#defs").innerHTML=J.slice(1).map(j=>`<marker id="m${j.k}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:${JC(j.k)}"/></marker>`).join("");
 $("#labels").innerHTML=REG.map(r=>`<text class="rg" data-fs="15" x="${X(r[2])}" y="${Y(r[1])}" text-anchor="middle">${r[0]}</text>`).join("")+SEAS.map(s=>`<text class="sea" data-fs="17" x="${X(s[2])}" y="${Y(s[1])}" text-anchor="middle">${s[0]}</text>`).join("");
 const routeD=k=>RT[k].map((id,i)=>(i?"L":"M")+X(CM[id][3]).toFixed(1)+","+Y(CM[id][2]).toFixed(1)).join("");
@@ -89,41 +123,95 @@ $("#cities").innerHTML=CT.map(c=>`<g class="ct" data-id="${c[0]}" tabindex="0" r
 // avoid label clash for crowded spots
 const nudge={cen:[6,14],sel:[-62,14],att:[-50,14],per:[6,-6],lys:[-52,12],der:[6,12],app:[8,-6],rhe:[8,12],apo:[-20,-9],amp:[-8,18],nea:[8,8],phi:[-14,-9],the:[-30,18],ber:[-48,4],pto:[-74,4],tyr:[-40,4],sid:[8,-2],cae:[-66,6],chi:[-40,4],sam:[-50,6],cos:[-34,10],pat:[-6,16],ass:[-46,-2],mit:[8,4]};
 for(const [id,[dx,dy]] of Object.entries(nudge)){const t=svg.querySelector(`.ct[data-id="${id}"] text`),c=CM[id];t.setAttribute("x",X(c[3])+dx);t.setAttribute("y",Y(c[2])+dy)}
+const cg=[...svg.querySelectorAll(".ct")],cdot=cg.map(g=>g.querySelector("circle")),rgs=[...svg.querySelectorAll(".rg")],seas=[...svg.querySelectorAll(".sea")],rts=[...svg.querySelectorAll(".rt")],fsEls=[...svg.querySelectorAll("[data-fs]")];
+// phones draw the city names in their own layer on top of every dot (the names inside each city group are used on wide screens)
+const nmG=document.createElementNS(NS,"g");nmG.id="names";nmG.setAttribute("aria-hidden","true");nmG.innerHTML=CT.map(c=>`<text class="nm">${c[1]}</text>`).join("");$("#cities").after(nmG);
+const nm=[...nmG.children],side={};
 
-function setVB(t){
-  const from=vb.slice(),start=performance.now(),reduce=matchMedia("(prefers-reduced-motion:reduce)").matches,dur=reduce?0:550;
-  const step=n=>{const p=dur?Math.min(1,(n-start)/dur):1,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;vb=from.map((v,i)=>v+(t[i]-v)*e);apply();if(p<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
+// phones: names, dots and lines keep a fixed size ON SCREEN, names that would collide are hidden (declutter)
+const aspect=()=>{const r=svg.getBoundingClientRect();return r.width&&r.height?r.width/r.height:1.5};
+const place=(i,px)=>{
+  const g=cg[i],c=CT[i],t=nm[i],d=((g.classList.contains("on")?6.5:4.5)+3)/px,l=side[c[0]]=="l";
+  t.setAttribute("text-anchor",l?"end":"start");t.setAttribute("x",X(c[3])+(l?-d:d));t.setAttribute("y",Y(c[2])+4/px);
+};
+function setVB(t,instant){
+  const my=++tok,from=vb.slice(),start=performance.now(),dur=instant||reduce()?0:550;
+  const step=n=>{if(my!==tok)return;const p=dur?Math.min(1,(n-start)/dur):1,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;vb=p<1?from.map((v,i)=>v+(t[i]-v)*e):t.slice();apply();if(p<1)requestAnimationFrame(step);else declutter()};
+  if(dur)requestAnimationFrame(step);else step(start);
 }
 function apply(){
   svg.setAttribute("viewBox",vb.join(" "));
-  const s=Math.max(.42,vb[2]/1200);
-  svg.querySelectorAll("[data-fs]").forEach(t=>t.setAttribute("font-size",(+t.dataset.fs*s*1.15).toFixed(2)));
-  svg.querySelectorAll(".ct circle").forEach(c=>{c.setAttribute("r",(c.parentNode.classList.contains("on")?7.5:5)*s);c.setAttribute("stroke-width",1.5*s)});
-  svg.querySelectorAll(".rt").forEach(r=>r.setAttribute("stroke-width",(r.id=="r"+cur||cur=="all"?4:2.5)*s));
+  if(!compact()){
+    const s=Math.max(.42,vb[2]/1200);
+    fsEls.forEach(t=>t.setAttribute("font-size",(+t.dataset.fs*s*1.15).toFixed(2)));
+    cdot.forEach(c=>{c.setAttribute("r",(c.parentNode.classList.contains("on")?7.5:5)*s);c.setAttribute("stroke-width",1.5*s)});
+    rts.forEach(r=>r.setAttribute("stroke-width",(r.id=="r"+cur||cur=="all"?4:2.5)*s));
+    return;
+  }
+  const px=svg.getBoundingClientRect().width/vb[2]||1;
+  rgs.forEach(t=>t.setAttribute("font-size",(9.5/px).toFixed(2)));
+  seas.forEach(t=>t.setAttribute("font-size",(10/px).toFixed(2)));
+  cg.forEach((g,i)=>{const t=nm[i];cdot[i].setAttribute("r",((g.classList.contains("on")?6.5:4.5)/px).toFixed(2));cdot[i].setAttribute("stroke-width",(1.5/px).toFixed(2));
+    t.setAttribute("font-size",(12/px).toFixed(2));t.setAttribute("stroke-width",(3/px).toFixed(2));place(i,px)});
+  rts.forEach(r=>r.setAttribute("stroke-width",((cur=="all"?2.5:r.id=="r"+cur?3:1.5)/px).toFixed(2)));
 }
 function fit(k){
-  if(k=="all")return [0,0,1200,800];
-  const ids=RT[k],xs=ids.map(i=>X(CM[i][3])),ys=ids.map(i=>Y(CM[i][2]));
-  let x0=Math.min(...xs)-60,x1=Math.max(...xs)+90,y0=Math.min(...ys)-50,y1=Math.max(...ys)+50,w=x1-x0,h=y1-y0;
-  if(w/h>1.5){const nh=w/1.5;y0-=(nh-h)/2;h=nh}else{const nw=h*1.5;x0-=(nw-w)/2;w=nw}
+  const A=aspect();let ids,m=[60,90,50,50];
+  if(k=="all"){if(!compact())return [0,0,1200,800];ids=CT.map(c=>c[0]);m=[45,45,45,45]}
+  else{ids=RT[k];if(compact())m=[40,50,40,40]}
+  const xs=ids.map(i=>X(CM[i][3])),ys=ids.map(i=>Y(CM[i][2]));
+  let x0=Math.min(...xs)-m[0],x1=Math.max(...xs)+m[1],y0=Math.min(...ys)-m[2],y1=Math.max(...ys)+m[3],w=x1-x0,h=y1-y0;
+  if(w/h>A){const nh=w/A;y0-=(nh-h)/2;h=nh}else{const nw=h*A;x0-=(nw-w)/2;w=nw}
   return [x0,y0,w,h];
 }
-function showJ(k){
+// phones: a box about 300 map units wide centred on one city, kept inside the land and sea rectangle
+function cityBox(id){
+  const c=CM[id],w=300,h=w/aspect();
+  return [Math.min(Math.max(X(c[3])-w/2,-600),1800-w),Math.min(Math.max(Y(c[2])-h/2,-500),1300-h),w,h];
+}
+const ANC=["jer","ant","eph","cor","rom","phi","the","ath","dam","tar","tro","cae","mal"],ALLA=["rom","cor","ath","phi","eph","ant","jer","dam","tar","mal","cre"];
+function nameOrder(){
+  const o=[],add=i=>{if(CM[i]&&!o.includes(i))o.push(i)};
+  if(sel)add(sel);
+  if(cur=="all"){ALLA.forEach(add);if(zoomed&&sel){const c=CM[sel],d=x=>(X(x[3])-X(c[3]))**2+(Y(x[2])-Y(c[2]))**2;CT.slice().sort((a,b)=>d(a)-d(b)).forEach(x=>add(x[0]))}}
+  else{const stops=[...new Set(RT[cur])];ANC.forEach(i=>{if(stops.includes(i))add(i)});stops.forEach(add)}
+  return o;
+}
+// phones only: show a name only if it does not overlap one already placed (runs when a view change ends, not per frame)
+function declutter(){
+  const hn=(el,v)=>el.classList.toggle("hn",v);
+  if(!compact()){rgs.concat(seas).forEach(t=>hn(t,false));return}
+  const sr=svg.getBoundingClientRect(),px=sr.width/vb[2]||1,P=2,placed=[],keep=new Set();
+  const hit=(r,q)=>r.left<q.right+P&&r.right>q.left-P&&r.top<q.bottom+P&&r.bottom>q.top-P;
+  const dots=cg.map((g,i)=>g.classList.contains("dim")?null:cdot[i].getBoundingClientRect());
+  const inside=r=>r.left>=sr.left+1&&r.right<=sr.right-1&&r.top>=sr.top+1&&r.bottom<=sr.bottom-1;
+  for(const id of nameOrder()){
+    const i=CT.findIndex(c=>c[0]==id),t=nm[i];let ok=false;
+    hn(t,false);
+    for(const strict of [true,false]){for(const sd of ["r","l"]){side[id]=sd;place(i,px);const r=t.getBoundingClientRect();
+      if(inside(r)&&!placed.some(q=>hit(r,q))&&!(strict&&dots.some((q,j)=>q&&j!=i&&hit(r,q)))){placed.push(r);keep.add(id);ok=true;break}}if(ok)break}
+    if(!ok){side[id]="r";place(i,px)}
+  }
+  nm.forEach((t,i)=>hn(t,!keep.has(CT[i][0])));
+  rgs.concat(seas).forEach(t=>{hn(t,false);const r=t.getBoundingClientRect();if(inside(r)&&!placed.some(q=>hit(r,q)))placed.push(r);else hn(t,true)});
+}
+function showJ(k,instant){
   cur=k;
   $("#chips").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==k));
   const on=k=="all"?null:new Set(RT[k]);
   svg.querySelectorAll(".rt").forEach(r=>{const a=k=="all"||r.id=="r"+k;r.style.opacity=a?1:.12;
     if(a&&k!="all"&&r.id!="rl"&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const L=r.getTotalLength();r.style.transition="none";r.style.strokeDasharray=L;r.style.strokeDashoffset=L;r.getBoundingClientRect();r.style.transition="stroke-dashoffset 1.6s ease";r.style.strokeDashoffset=0;setTimeout(()=>{r.style.strokeDasharray="";r.style.transition=""},1700)}});
   svg.querySelectorAll(".ct").forEach(g=>g.classList.toggle("dim",!!on&&!on.has(g.dataset.id)));
-  setVB(fit(k));
+  zoomed=false;setVB(fit(k),instant);syncZ();
   if(!sel||(on&&!on.has(sel)))infoJ(k);
 }
+const syncZ=()=>{$("#zoomAll").hidden=cur=="all"&&!zoomed};
+function back(){zoomed=false;infoJ(cur);setVB(fit(cur));syncZ()}
 function infoJ(k){
   sel=null;svg.querySelectorAll(".ct").forEach(g=>g.classList.remove("on"));apply();
-  if(k=="all"){$("#info").innerHTML=`<h3>Paul's world</h3><div class="sub">About AD 33–67 · Roman Empire under Tiberius, Caligula, Claudius and Nero</div><p>Paul travelled roughly 16,000 km (10,000 miles) on foot and by ship. He followed Roman roads like the Via Egnatia and the busy sea lanes of the Mediterranean, and he went mostly to large cities with synagogues, from which the gospel could spread to the surrounding regions.</p><p>Pick a journey above to trace it step by step, or tap a city.</p><ul>${J.slice(1).map(j=>`<li><span class="tag" style="background:${JC(j.k)}">${j.d}</span> <b>${j.n}</b> · <span class="ref">${j.r}</span></li>`).join("")}</ul>`;return}
+  if(k=="all"){$("#info").innerHTML=`<h3>Paul's world</h3><div class="sub">About AD 33–67 · Roman Empire under Tiberius, Caligula, Claudius and Nero</div><p>Paul travelled roughly 16,000 km (10,000 miles) on foot and by ship. He followed Roman roads like the Via Egnatia and the busy sea lanes of the Mediterranean, and he went mostly to large cities with synagogues, from which the gospel could spread to the surrounding regions.</p><p>Pick a journey above to trace it step by step, or tap a city.</p><ul>${J.slice(1).map(j=>`<li><span class="tag" style="background:${JC(j.k)}">${j.d}</span> <b>${j.n}</b> · ${refBtn(j.r,"ref")}</li>`).join("")}</ul>`;return}
   const j=J.find(x=>x.k==k),seen=new Set(),stops=RT[k].filter(i=>!seen.has(i)&&seen.add(i));
-  $("#info").innerHTML=`<h3>${j.n}</h3><div class="sub">${j.d} · ${j.r}</div><p>${JN[k]}</p><b>Stops, in order</b><ol style="padding-left:20px">${RT[k].map(id=>`<li><a href="#map" data-city="${id}">${CM[id][1]}</a></li>`).join("")}</ol>`;
+  $("#info").innerHTML=`<h3>${j.n}</h3><div class="sub">${j.d} · ${refBtn(j.r)}</div><p>${JN[k]}</p><b>Stops, in order</b><ol style="padding-left:20px">${RT[k].map(id=>`<li><a href="#map" data-city="${id}">${CM[id][1]}</a></li>`).join("")}</ol>`;
 }
 const JN={
  e:"After meeting the risen Jesus near Damascus, Saul spent about twelve years being prepared, mostly out of sight: in Arabia, in Damascus, briefly in Jerusalem, and then about ten years in Tarsus. Barnabas finally brought him to Antioch.",
@@ -133,18 +221,30 @@ const JN={
  r:"As a prisoner who had appealed to Caesar, Paul sailed with Luke and Aristarchus under the centurion Julius. A late-season storm drove the ship for two weeks until it wrecked on Malta. In spring they reached Italy and walked the Appian Way to Rome.",
  l:"Acts ends in about AD 62. The pastoral letters suggest Paul was released and travelled again: Crete, Ephesus, Macedonia and Nicopolis. The order of these travels is uncertain, which is why this route is dashed. Church tradition says he was arrested again and executed in Rome under Nero."
 };
-function city(id){
+function city(id,quiet){
   sel=id;const c=CM[id];
   svg.querySelectorAll(".ct").forEach(g=>g.classList.toggle("on",g.dataset.id==id));apply();
-  $("#info").innerHTML=`<h3>${c[1]}</h3><div class="sub">Today: ${c[4]}</div><ul>${c[7].map(e=>`<li><span class="tag" style="background:${JC(e[0])}">${J.find(j=>j.k==e[0]).n.replace(" (uncertain)","")}</span> ${e[1]} · <span class="ref">${e[2]}</span></li>`).join("")}</ul><p><b>Background.</b> ${c[6]}</p><p><a href="https://en.wikipedia.org/wiki/${c[5]}" target="_blank" rel="noopener">Photos and history on Wikipedia</a></p>${cur!="all"?`<p><button class="btn" data-back="1">Back to the ${J.find(j=>j.k==cur).n.toLowerCase()}</button></p>`:""}`;
+  $("#info").innerHTML=`<h3>${c[1]}</h3><div class="sub">Today: ${c[4]}</div><ul>${c[7].map(e=>`<li><span class="tag" style="background:${JC(e[0])}">${J.find(j=>j.k==e[0]).n.replace(" (uncertain)","")}</span> ${e[1]} · ${refBtn(e[2],"ref")}</li>`).join("")}</ul><p><b>Background.</b> ${c[6]}</p><p><a href="https://en.wikipedia.org/wiki/${c[5]}" target="_blank" rel="noopener">Photos and history on Wikipedia</a></p>${cur!="all"?`<p><button class="btn" data-back="1">Back to the ${J.find(j=>j.k==cur).n.toLowerCase()}</button></p>`:""}`;
+  if(compact()){
+    zoomed=true;setVB(cityBox(id));
+    if(!quiet){const mb=svg.parentNode,r=mb.getBoundingClientRect();if(r.top<0||r.top>=innerHeight)mb.scrollIntoView({block:"start"})}
+  }
+  syncZ();
 }
 $("#chips").innerHTML=J.map(j=>`<button class="chip" data-k="${j.k}" aria-pressed="false">${j.c?`<i style="background:${JC(j.k)}"></i>`:""}${j.n}</button>`).join("");
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){sel=null;showJ(b.dataset.k)}});
-$("#cities").addEventListener("click",e=>{const g=e.target.closest(".ct");if(g)city(g.dataset.id)});
+$("#cities").addEventListener("click",e=>{const g=e.target.closest(".ct");if(g&&!(compact()&&g.classList.contains("dim"))){lastH=e;city(g.dataset.id)}});
+// phones: a tap anywhere on the map picks the nearest city (not dimmed) within 24 screen px
+svg.addEventListener("click",e=>{
+  if(!compact()||lastH===e)return;
+  let best=null,bd=24;
+  cg.forEach((g,i)=>{if(g.classList.contains("dim"))return;const r=cdot[i].getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=g}});
+  if(best)city(best.dataset.id);
+});
 $("#cities").addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){const g=e.target.closest(".ct");if(g){e.preventDefault();city(g.dataset.id)}}});
-$("#info").addEventListener("click",e=>{const a=e.target.closest("[data-city]");if(a){e.preventDefault();city(a.dataset.city)}if(e.target.closest("[data-back]"))infoJ(cur)});
+$("#info").addEventListener("click",e=>{const a=e.target.closest("[data-city]");if(a){e.preventDefault();city(a.dataset.city)}if(e.target.closest("[data-back]"))back()});
 $("#zoomAll").addEventListener("click",()=>{sel=null;showJ("all")});
-function goMap(k,id){showJ(k);if(id)city(id);$("#map").scrollIntoView()}
+function goMap(k,id){showJ(k);if(id)city(id,true);$("#map").scrollIntoView()}
 
 // ----- timeline
 const T0=30,T1=68,P=y=>((y-T0)/(T1-T0)*100);
@@ -157,14 +257,14 @@ const TL={
 };
 let ys="";for(let y=30;y<=68;y+=2)ys+=`<span style="left:${P(y)}%">${y}</span>`;
 const bar=(a,b,lbl,col,i,on)=>(a=Math.max(a,T0),`<button class="it" data-t="${i}" style="left:${P(a)}%;width:${P(b)-P(a)}%;background:${col}" title="${lbl}">${lbl}</button>`);
-const lab=(y,row,col,i,txt)=>{const q=P(y),tx=q>84?"-100%":q<8?"0":"-50%";return `<button class="it" data-t="${i}" style="left:${q}%;width:auto;top:${6+row*34}px;transform:translateX(${tx});background:${col}" title="${txt}">${txt}</button>`};
+const lab=(y,row,col,i,txt)=>{const q=P(y),tx=q>84?"-100%":q<8?"0":"-50%";return `<button class="it" data-t="${i}" style="left:${q}%;width:auto;top:calc(6px + ${row} * var(--rp));transform:translateX(${tx});background:${col}" title="${txt}">${txt}</button>`};
 const TI=[];const add=(o)=>TI.push(o)-1;
-let h=`<div class="yrs">${ys}</div>`;
+let h=`<div class="yrs"><div class="ys">${ys}</div></div>`;
 h+=`<div class="lane"><b>Paul</b><div class="track">${TL.paul.map(p=>bar(p[1],p[2],p[3],JC(p[0]=="x"?p[5]:p[0]),add({t:p[3],d:`AD ${Math.floor(p[1])}–${Math.round(p[2])}`,x:p[4],j:p[5],c:p[6]}))).join("")}</div></div>`;
-h+=`<div class="lane"><b>Letters</b><div class="track" style="min-height:112px">${TL.letters.map((l,n)=>lab(l[1],n%3,JC(l[0]),add({t:l[2],d:"about AD "+Math.floor(l[1]),x:l[3]}),l[2])).join("")}</div></div>`;
+h+=`<div class="lane"><b>Letters</b><div class="track k3">${TL.letters.map((l,n)=>lab(l[1],n%3,JC(l[0]),add({t:l[2],d:"about AD "+Math.floor(l[1]),x:l[3]}),l[2])).join("")}</div></div>`;
 h+=`<div class="lane"><b>Emperor</b><div class="track">${TL.rome.map(r=>bar(Math.max(r[0],T0),r[1],r[2],"var(--c5)",add({t:r[2],d:`AD ${r[0]}–${r[1]}`,x:r[3]}))).join("")}</div></div>`;
-h+=`<div class="lane"><b>Judea</b><div class="track">${TL.judea.map(r=>bar(r[0],r[1],r[2],"light-dark(#8a7a4c,#8f8460)",add({t:r[2],d:`AD ${Math.floor(r[0])}–${Math.round(r[1])}`,x:r[3]}))).join("")}</div></div>`;
-h+=`<div class="lane"><b>World events</b><div class="track" style="min-height:80px">${TL.events.map((e,n)=>lab(e[0],n%2,"var(--acc)",add({t:e[1],d:"AD "+e[0],x:e[2]}),e[1])).join("")}</div></div>`;
+h+=`<div class="lane"><b>Judea</b><div class="track">${TL.judea.map(r=>bar(r[0],r[1],r[2],"#826400",add({t:r[2],d:`AD ${Math.floor(r[0])}–${Math.round(r[1])}`,x:r[3]}))).join("")}</div></div>`;
+h+=`<div class="lane"><b>World events</b><div class="track k2">${TL.events.map((e,n)=>lab(e[0],n%2,"var(--acc)",add({t:e[1],d:"AD "+e[0],x:e[2]}),e[1])).join("")}</div></div>`;
 $("#tl").innerHTML=h;
 function tdet(i){
   const o=TI[i];$("#tl").querySelectorAll(".it").forEach(b=>b.classList.toggle("on",b.dataset.t==i));
@@ -235,7 +335,7 @@ const S=[
 ["Review: Paul in his own words","2 Corinthians 11:16–12:10; Philippians 3:7–14; 2 Timothy 4:6–8",20,8,"You have now travelled with Paul from Jerusalem to Rome. These three passages summarise his life: what he suffered, what he gave up, and what he hoped for.","Go back to the timeline and map and trace the whole story once more. Look through your notes from the beginning.","What is the one thing about Paul, or about Paul's Lord, that has changed me most in this study?","all",null,""]
 ];
 const GN=["Background","Conversion and early years","First journey","Galatians and the Council","Second journey","Third journey","Arrest and trials","Voyage and Rome","Final years"];
-let st={},db=null,uid=null;
+let st={};
 try{st=JSON.parse(localStorage.getItem("paul-plan")||"{}")}catch(e){st={}}
 const saveLocal=()=>{try{localStorage.setItem("paul-plan",JSON.stringify(st))}catch(e){}};
 function renderS(){
@@ -243,10 +343,9 @@ function renderS(){
   S.forEach((s,i)=>{const n=i+1;if(s[3]!=g){g=s[3];html+=`<div class="grp" data-g="${g}">${GN[g]}<small>${ERA[g].d}</small></div>`}
     html+=`<details class="ses" id="s${n}" data-n="${n}"><summary><span class="num">${n}</span><span><h3>${s[0]}</h3><span class="ps">${s[1]}</span></span><span class="tm">~${s[2]} min</span></summary><div class="sb">
     <h4>Before you read</h4><p>${s[4]}</p>
-    <h4>Read</h4><p><b>${s[1]}</b></p>
+    <h4>Read</h4><p><b>${refBtn(s[1])}</b></p>
     <h4>Look for</h4><p>${s[5]}</p>
     <h4>Reflect</h4><p>${s[6]}</p>
-    ${s[9]?`<h4>In Logos</h4><p>${s[9]}</p>`:""}
     <h4>My notes</h4><textarea data-n="${n}" aria-label="Notes for session ${n}" placeholder="What stood out to me…"></textarea>
     <div class="row"><button class="btn p" data-done="${n}">Mark as done</button>${s[7]!="all"?`<button class="btn" data-j="${s[7]}" data-c="${s[8]||""}">See on the map</button>`:`<button class="btn" data-j="all" data-c="">See the whole map</button>`}<span class="saved" data-sv="${n}"></span></div></div></details>`});
   $("#sessions").innerHTML=html;
@@ -266,11 +365,9 @@ function refresh(){
 }
 function openS(n){const el=$("#s"+n);if(el.hidden){$("#hideDone").checked=false;refresh()}el.open=true;el.scrollIntoView({block:"start"})}
 const timers={};
-async function put(n){
+function put(n){
   saveLocal();
-  const sv=$(`[data-sv="${n}"]`);
-  if(db&&uid){try{await db.doc(`data/users/${uid}/plan/s${n}`).set({...(st["s"+n]||{}),at:Date.now()});sv.textContent="Saved"}catch(e){sv.textContent="Saved on this device only"}}
-  else sv.textContent="Saved in this browser";
+  $(`[data-sv="${n}"]`).textContent="Saved on this device";
 }
 $("#sessions").addEventListener("click",e=>{
   const d=e.target.closest("[data-done]");if(d){const n=+d.dataset.done,o=st["s"+n]||{};st["s"+n]={...o,done:!o.done};refresh();put(n);if(!o.done){const nx=nextN();if(nx>n&&nx<=S.length){$("#s"+n).open=false}}return}
@@ -296,7 +393,7 @@ const LT=[
 ["Titus","l","c. AD 62–64","Macedonia or Nicopolis","Titus, in Crete","Titus was left to organise new churches on the island.","Grace that produces good works; qualified elders.","Titus 2:11–12",40],
 ["2 Timothy","l","c. AD 64–67","Rome (prison)","Timothy, in Ephesus","Paul's final letter, facing death and mostly alone.","Be strong, guard the gospel, and preach the word.","2 Tim 4:7",41]
 ];
-$("#lg").innerHTML=LT.map(l=>`<div class="lc" style="border-top-color:${JC(l[1])}"><h3>${l[0]}</h3><div class="m">${l[2]} · from ${l[3]}</div><p>${l[5]}</p><dl><dt>To</dt><dd>${l[4]}</dd><dt>Theme</dt><dd>${l[6]}</dd><dt>Key verse</dt><dd>${l[7]}</dd></dl><div class="row"><button class="btn" data-s="${l[8]}">Read it: session ${l[8]}</button></div></div>`).join("");
+$("#lg").innerHTML=LT.map(l=>`<details class="lc" style="border-top-color:${JC(l[1])}"><summary><span class="st"><h3>${l[0]}</h3><span class="m">${l[2]} · from ${l[3]}</span></span><i class="chev" aria-hidden="true"></i></summary><div class="cb"><p>${l[5]}</p><dl><dt>To</dt><dd>${l[4]}</dd><dt>Theme</dt><dd>${l[6]}</dd><dt>Key verse</dt><dd>${refBtn(l[7])}</dd></dl><div class="row"><button class="btn" data-s="${l[8]}">Read it: session ${l[8]}</button></div></div></details>`).join("");
 $("#lg").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)openS(+b.dataset.s)});
 
 // ----- people
@@ -320,24 +417,157 @@ const PP=[
 ["Agrippa II and Bernice","King and his sister","The last ruler of the Herod family. Paul told him his story: 'Do you think that in such a short time you can persuade me to be a Christian?'","Acts 25:13–26:32"],
 ["Nero","Emperor, AD 54–68","Emperor during Paul's appeal. After the fire of 64 he persecuted Christians in Rome; tradition says Paul and Peter died under him.","Acts 25:11 (Caesar)"]
 ];
-$("#pg").innerHTML=PP.map(p=>`<div class="pc"><div class="k">${p[1]}</div><h3>${p[0]}</h3><p>${p[2]}</p><p class="ref" style="white-space:normal;font-size:14px;color:var(--mute)">${p[3]}</p></div>`).join("");
+$("#pg").innerHTML=PP.map(p=>`<details class="pc"><summary><span class="st"><span class="k">${p[1]}</span><h3>${p[0]}</h3></span><i class="chev" aria-hidden="true"></i></summary><div class="cb"><p>${p[2]}</p><p class="where">${refBtn(p[3])}</p></div></details>`).join("");
+// letters and people: closed cards on phones, all open on wide screens
+const cards=()=>[...document.querySelectorAll("#lg>details,#pg>details")];
+function syncCards(){const c=compact();cards().forEach(d=>{d.open=!c;const m=d.firstElementChild;if(c)m.removeAttribute("tabindex");else m.tabIndex=-1})}
+syncCards();
+document.addEventListener("click",e=>{if(!compact()&&e.target.closest("#lg>details>summary,#pg>details>summary"))e.preventDefault()});
+
+// ----- verse pop-up: a bottom sheet (phones) / centred dialog (wide) that loads the passage from bible-api.com
+const TRS={web:"World English Bible",kjv:"King James Version"};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
+const getTr=()=>lsGet("bg.textVersion")=="kjv"?"kjv":"web";
+const gwCode=()=>{const v=lsGet("bg.version");return ["NIV","ESV","NLT","NKJV","NVI","RVR1960"].includes(v)?v:"NIV"};
+const chMem=new Map();
+const rangeStr=r=>{const n=r.b.name;
+  if(r.list)return `${n} ${r.c1}:${r.list.map(([a,e])=>a==e?a:a+"-"+e).join(",")}`;
+  if(r.v1==null)return r.c1==r.c2?`${n} ${r.c1}`:`${n} ${r.c1}-${r.c2}`;
+  if(r.c1==r.c2)return r.v1==r.v2?`${n} ${r.c1}:${r.v1}`:`${n} ${r.c1}:${r.v1}-${r.v2}`;
+  return `${n} ${r.c1}:${r.v1}-${r.c2}:${r.v2}`};
+const inRange=(r,c,v)=>{if(c<r.c1||c>r.c2)return false;if(r.list)return r.list.some(([a,e])=>v>=a&&v<=e);if(r.v1!=null&&c==r.c1&&v<r.v1)return false;if(r.v2!=null&&c==r.c2&&v>r.v2)return false;return true};
+// whole chapters only (the service takes one chapter per request); at most 6 chapters
+function refPlan(s){
+  const rs=parseRef(s);if(!rs)return null;
+  const chs=[],seen=new Set();let more=false,nb=0;
+  for(const r of rs)for(let c=r.c1;c<=r.c2;c++){const k=r.b.slug+"."+c;if(!seen.has(k)){if(chs.length>=6){more=true;continue}seen.add(k);chs.push({b:r.b,c,k})}nb++}
+  return {ref:s,rs,chs,more,nb,gw:rs.map(rangeStr).join("; ")};
+}
+async function getCh(tr,ch,sig){
+  const key=`paul.ch.${tr}.${ch.b.slug}.${ch.c}`;
+  if(chMem.has(key))return chMem.get(key);
+  const s=ssGet(key);if(s){try{const a=JSON.parse(s);if(Array.isArray(a)&&a.length){chMem.set(key,a);return a}}catch(e){}}
+  const res=await fetch(`https://bible-api.com/${ch.b.q}+${ch.b.one?"1:1-25":ch.c}?translation=${tr}`,{signal:sig});
+  if(res.status==429)throw Object.assign(new Error("busy"),{busy:true});
+  if(!res.ok)throw new Error("http "+res.status);
+  const j=await res.json();
+  const vs=j&&!j.error&&Array.isArray(j.verses)?j.verses.filter(v=>+v.chapter==ch.c&&v.text).map(v=>[+v.verse,String(v.text).replace(/\s+/g," ").trim()]):[];
+  if(!vs.length)throw new Error("empty");
+  chMem.set(key,vs);ssSet(key,JSON.stringify(vs));return vs;
+}
+const bs={el:null,open:false,plan:null,tr:"web",ctl:null,tok:0,opener:null,lock:null,timer:0};
+function bsBuild(){
+  const d=document.createElement("div");d.className="bs-back";d.hidden=true;
+  d.innerHTML=`<div class="bs" role="dialog" aria-modal="true" aria-labelledby="bsT" tabindex="-1"><div class="bs-grab" aria-hidden="true"></div><div class="bs-head"><div><h2 id="bsT"></h2><div class="bs-tog" role="group" aria-label="Verse text translation"><button type="button" data-tr="web" aria-pressed="false">WEB</button><button type="button" data-tr="kjv" aria-pressed="false">KJV</button></div></div><button type="button" class="bs-x" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="bs-body" tabindex="0"></div><div class="bs-foot"><p class="bs-src"></p><a class="btn p bs-gw" target="_blank" rel="noopener"></a></div></div>`;
+  document.body.appendChild(d);bs.el=d;
+  d.addEventListener("click",e=>{
+    if(e.target===d||e.target.closest(".bs-x"))return bsClose();
+    const t=e.target.closest("[data-tr]");if(t){lsSet("bg.textVersion",t.dataset.tr);bs.tr=t.dataset.tr;bsSync();bsLoad();return}
+    if(e.target.closest("[data-retry]"))bsLoad();
+  });
+}
+const bsQ=s=>bs.el.querySelector(s);
+function bsSync(){
+  bs.el.querySelectorAll("[data-tr]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tr==bs.tr));
+  const code=gwCode(),href=`https://www.biblegateway.com/passage/?search=${encodeURIComponent(bs.plan.gw)}&version=${code}`;
+  bs.el.querySelectorAll(".bs-gw").forEach(a=>{a.href=href;a.textContent=`Read in ${code} on Bible Gateway`});
+}
+function bsKey(e){
+  if(e.key=="Escape"){e.preventDefault();return bsClose()}
+  if(e.key!="Tab")return;
+  const dlg=bsQ(".bs"),f=[...dlg.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]')].filter(x=>x.getClientRects().length);
+  if(!f.length){e.preventDefault();return}
+  const a=document.activeElement,i=f.indexOf(a);
+  if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}
+  else if(!e.shiftKey&&(i<0||i==f.length-1)){e.preventDefault();f[0].focus()}
+}
+const bsInert=on=>document.querySelectorAll("header.site,main,footer,#toTop").forEach(el=>{if(on)el.setAttribute("inert","");else el.removeAttribute("inert")});
+function bsOpen(ref,opener){
+  const plan=refPlan(ref);if(!plan)return;
+  if(!bs.el)bsBuild();
+  clearTimeout(bs.timer);
+  bs.plan=plan;bs.tr=getTr();bs.opener=opener||null;
+  bsQ("#bsT").textContent=ref;bsSync();
+  if(!bs.open){
+    const de=document.documentElement,b=document.body,sw=innerWidth-de.clientWidth;
+    bs.lock={o:de.style.overflow,p:b.style.paddingRight};
+    de.style.overflow="hidden";if(sw>0)b.style.paddingRight=(parseFloat(getComputedStyle(b).paddingRight)||0)+sw+"px";
+    bsInert(true);document.addEventListener("keydown",bsKey);
+  }
+  bs.open=true;bs.el.hidden=false;bs.el.offsetWidth;bs.el.classList.add("open");
+  bsQ(".bs-body").scrollTop=0;bsQ(".bs-x").focus();
+  bsLoad();
+}
+function bsClose(){
+  if(!bs.open)return;
+  bs.open=false;bs.tok++;if(bs.ctl)bs.ctl.abort();
+  document.removeEventListener("keydown",bsKey);
+  bs.el.classList.remove("open");
+  bs.timer=setTimeout(()=>{bs.el.hidden=true},reduce()?0:260);
+  if(reduce())bs.el.hidden=true;
+  document.documentElement.style.overflow=bs.lock.o;document.body.style.paddingRight=bs.lock.p;
+  bsInert(false);
+  const o=bs.opener;bs.opener=null;
+  if(o&&document.contains(o))o.focus({preventScroll:true});
+}
+function bsPaint(data,loading){
+  const plan=bs.plan,heads=plan.nb>1;let h="";
+  for(const r of plan.rs)for(let c=r.c1;c<=r.c2;c++){
+    const d=data.get(r.b.slug+"."+c);if(!d)continue;
+    const vs=d.filter(([v])=>inRange(r,c,v));if(!vs.length)continue;
+    h+=`<div class="bs-ch">${heads?`<h3>${esc(r.b.name)} ${c}</h3>`:""}<p>${vs.map(([v,t])=>`<sup>${v}</sup>${esc(t)} `).join("")}</p></div>`;
+  }
+  if(!h&&!loading)throw new Error("empty");
+  if(loading)h+=`<p class="bs-load" role="status">Loading passage…</p>`;
+  else if(plan.more)h+=`<p class="bs-more">Showing the first 6 chapters. Use the Bible Gateway link for the rest.</p>`;
+  bsQ(".bs-body").innerHTML=h;
+  bsQ(".bs-src").textContent=loading?"":`Text: ${TRS[bs.tr]} (public domain).`;
+}
+function bsErr(e){
+  const dlg=bsQ(".bs");dlg.classList.add("err");
+  bsQ(".bs-body").innerHTML=`<div class="bs-err"><p role="alert">${e&&e.busy?"The verse service is busy. Please try again in a few seconds.":"Couldn't load this passage right now."}</p><button type="button" class="btn p" data-retry>Try again</button><a class="btn bs-gw" target="_blank" rel="noopener"></a></div>`;
+  bsSync();
+}
+async function bsLoad(){
+  if(bs.ctl)bs.ctl.abort();
+  const ctl=bs.ctl=new AbortController(),my=++bs.tok,tr=bs.tr,data=new Map();
+  bsQ(".bs").classList.remove("err");
+  bsQ(".bs-body").innerHTML=`<p class="bs-load" role="status">Loading passage…</p>`;bsQ(".bs-src").textContent="";
+  try{
+    for(const ch of bs.plan.chs){data.set(ch.k,await getCh(tr,ch,ctl.signal));if(my!==bs.tok)return;if(data.size<bs.plan.chs.length)bsPaint(data,true)}
+    if(my===bs.tok)bsPaint(data,false);
+  }catch(e){if(ctl.signal.aborted||my!==bs.tok)return;bsErr(e)}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ref]");if(b){e.preventDefault();bsOpen(b.dataset.ref,b)}});
+
+// ----- page chrome: menu shadow once scrolled, back-to-top (same as the rest of the site)
+{
+  const top=$("#toTop"),root=document.documentElement;let fr=0;
+  const upd=()=>{fr=0;const y=scrollY,wide=matchMedia("(min-width:640px)").matches,brand=document.querySelector(".brand");
+    root.classList.toggle("scrolled",y>(wide?10:Math.max(10,brand.offsetHeight-1)));
+    const show=y>600;top.classList.toggle("show",show);top.setAttribute("aria-hidden",!show);top.tabIndex=show?0:-1};
+  addEventListener("scroll",()=>{if(!fr)fr=requestAnimationFrame(upd)},{passive:true});upd();
+  top.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"}));
+}
 
 // ----- init
-renderS();showJ("all");
-(async()=>{
-  try{
-    if(!window.claude||!claude.use)return;
-    const u=await claude.use("user");db=await claude.use("db");
-    if(!u||!db){db=null;return}
-    uid=await u.id();if(!uid){db=null;return}
-    $("#store").textContent="Your progress and notes are saved to your account, so they follow you to any device.";
-    const snap=await db.collection(`data/users/${uid}/plan`).get();
-    if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
-    const remote={};snap.docs.forEach(d=>{const v=d.data();remote[d.id]={done:!!v.done,note:v.note||"",at:v.at||0}});
-    // push local items missing remotely, take remote otherwise
-    for(const [k,v] of Object.entries(st)){if(!remote[k]&&(v.done||v.note)){try{await db.doc(`data/users/${uid}/plan/${k}`).set({...v,at:Date.now()})}catch(e){}}}
-    for(const [k,v] of Object.entries(remote)){st[k]={done:v.done,note:v.note};const t=document.querySelector(`textarea[data-n="${k.slice(1)}"]`);if(t&&document.activeElement!==t)t.value=v.note}
-    saveLocal();refresh();
-  }catch(e){db=null;$("#store").textContent="Saving your progress in this browser."}
-})();
+renderS();showJ("all",true);
+
+// ----- keep the timeline hint, the map and the cards right when the screen changes
+{
+  const sc=$("#tlScroll"),box=sc.parentNode,hint=$("#tlHint");
+  const tlState=()=>{const over=sc.scrollWidth>sc.clientWidth+1;hint.hidden=!over;box.classList.toggle("more",over&&sc.scrollLeft+sc.clientWidth<sc.scrollWidth-4)};
+  sc.addEventListener("scroll",tlState,{passive:true});
+  if(compact())sc.scrollLeft=P(45.4)/100*$("#tl .track").offsetWidth; // phones: start just before the first letter
+  tlState();
+  let lastW=svg.getBoundingClientRect().width,lastC=compact(),rz=0;
+  addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{
+    const w=svg.getBoundingClientRect().width,c=compact();tlState();
+    if(w===lastW&&c===lastC)return;
+    if(c!==lastC)syncCards();
+    lastW=w;lastC=c;tok++;zoomed=zoomed&&c;vb=zoomed&&sel?cityBox(sel):fit(cur);apply();declutter();syncZ();
+  },150)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>declutter());
+}
 }

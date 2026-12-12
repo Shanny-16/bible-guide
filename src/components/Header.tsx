@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BookOpenIcon, SearchIcon } from './icons'
 import { SearchPanel } from './SearchPanel'
 
@@ -21,8 +21,9 @@ function isNavActive(to: string, pathname: string): boolean {
 
 export function Header() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [scrolled, setScrolled] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(() => new URLSearchParams(window.location.search).has('search'))
   const titleRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const navRowRef = useRef<HTMLDivElement>(null)
@@ -50,10 +51,25 @@ export function Header() {
     }
   }, [])
 
-  // Close the search panel whenever the page changes.
+  // Close the search panel whenever the page actually changes (not on the first render).
+  const lastPathname = useRef(pathname)
   useEffect(() => {
+    if (lastPathname.current === pathname) return
+    lastPathname.current = pathname
     setSearchOpen(false)
   }, [pathname])
+
+  // The Paul study is a separate static page with the same menu; its magnifier links here as /?search=1.
+  // The panel starts open for that visit (see the useState above); this tidies the address so a
+  // reload or a shared link does not reopen it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('search')) return
+    params.delete('search')
+    const rest = params.toString()
+    navigate({ pathname: window.location.pathname, search: rest ? `?${rest}` : '' }, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // The panel hangs from the bottom of whichever element is pinned: the whole header on sm+, just the nav row below.
   const getSearchTop = useCallback(() => {
@@ -92,10 +108,10 @@ export function Header() {
             scrolled ? 'shadow-[0_2px_12px_rgba(42,40,51,0.08)] sm:shadow-none' : ''
           }`}
         >
-          <nav aria-label="Main" className="-ml-2 flex min-w-0 flex-1 flex-nowrap gap-0 overflow-x-auto scrollbar-none sm:-ml-1 sm:flex-none sm:gap-1">
+          <nav aria-label="Main" className="-ml-[6px] flex min-w-0 flex-1 flex-nowrap gap-0 overflow-x-auto scrollbar-none max-[374px]:-ml-[5px] sm:-ml-1 sm:flex-none sm:gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = isNavActive(item.to, pathname)
-              const linkClass = `flex min-h-[44px] shrink-0 items-center rounded-full px-2 text-sm font-semibold sm:px-3.5 transition active:scale-[0.97] ${
+              const linkClass = `flex min-h-[44px] shrink-0 items-center rounded-full px-[6px] text-[13.5px] font-semibold max-[374px]:px-[5px] max-[374px]:text-[13px] sm:px-3.5 sm:text-sm transition active:scale-[0.97] ${
                 isActive ? 'bg-gospels-soft text-gospels-deep' : 'text-muted hover:bg-ink/5 hover:text-ink'
               }`
               if ('page' in item) {
@@ -110,7 +126,7 @@ export function Header() {
                   key={item.to}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-[44px] shrink-0 items-center rounded-full px-2 text-sm font-semibold sm:px-3.5 transition active:scale-[0.97] ${
+                  className={`flex min-h-[44px] shrink-0 items-center rounded-full px-[6px] text-[13.5px] font-semibold max-[374px]:px-[5px] max-[374px]:text-[13px] sm:px-3.5 sm:text-sm transition active:scale-[0.97] ${
                     isActive ? 'bg-gospels-soft text-gospels-deep' : 'text-muted hover:bg-ink/5 hover:text-ink'
                   }`}
                 >
