@@ -109,6 +109,10 @@ section{padding:36px 0;scroll-margin-top:64px}
 #svg .ct text{fill:var(--ink);paint-order:stroke;stroke:rgba(255,255,255,.88);font-weight:700;cursor:pointer}
 #svg .ct.dim{opacity:.28}
 #svg .rg.hn,#svg .sea.hn,#svg .nm.hn{display:none}
+#svg .ds{font-weight:800;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-linejoin:round;pointer-events:none;font-variant-numeric:tabular-nums;transition:opacity .35s ease}
+#svg .ds.hn{opacity:0;transition:none}
+.info .mi{color:var(--mute);font-weight:400}
+@media (prefers-reduced-motion:reduce){#svg .ds{transition:none}}
 #svg #names{display:none}
 #svg .nm{fill:var(--ink);paint-order:stroke;stroke:rgba(255,255,255,.88);font-weight:700;pointer-events:none}
 .info{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;max-height:640px;overflow:auto;box-shadow:var(--shadow)}
@@ -183,6 +187,23 @@ section{padding:36px 0;scroll-margin-top:64px}
 .sb{padding:0 16px 16px 70px;max-width:46rem}
 .sb h4{margin:14px 0 2px;font-family:var(--fb);font-size:14px;font-weight:800;letter-spacing:0;color:var(--acc)}
 .sb p{margin:2px 0}
+.sb p+p{margin-top:8px}
+.sb .lk{margin:4px 0 0;padding-left:22px}
+.sb .lk li{margin:6px 0;padding-left:2px}
+.sb .rdm{color:var(--mute);font-weight:400}
+.sb .ww{margin:0;color:var(--mute)}
+.sb .ww b{color:var(--ink)}
+.sb .ww+.ww{margin-top:2px}
+.sb .pl{margin:4px 0 0;padding-left:22px}
+.sb .pl>li{margin:0;padding-left:2px}
+.sb .pl>li>a{font-weight:700;display:inline-block;padding:11px 0 9px;text-underline-offset:3px}
+.sb .pl ul{list-style:none;margin:0;padding:0}
+.sb .pl ul li{margin:0 0 2px}
+.sb .qc{margin-top:6px}
+.sb .qc>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:700;cursor:pointer;list-style:none}
+.sb .qc>summary::-webkit-details-marker{display:none}
+.sb .qc[open]>summary{display:none}
+.sb .qc>p{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--tint)}
 .sb textarea{display:block;width:100%;min-height:96px;font-family:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:12px;border:1px solid rgba(42,40,51,.2);background:var(--bg);color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
 .saved{font-size:14px;color:var(--mute)}
