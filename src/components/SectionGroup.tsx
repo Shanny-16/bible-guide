@@ -1,6 +1,7 @@
 import type { Book, Section } from '../data/books'
 import { sectionColors } from '../lib/sectionColors'
 import { BookCard } from './BookCard'
+import { ArrowRightIcon } from './icons'
 
 interface SectionGroupProps {
   section: Section
@@ -24,6 +25,13 @@ export function SectionGroup({ section, books, isRead }: SectionGroupProps) {
           </span>
         </div>
         <p className={`mt-0.5 text-sm ${colors.text}`}>{section.blurb}</p>
+        {section.id === 'paul' && (
+          // The Paul study is a separate static page, so a plain link.
+          <a href="/paul" className={`mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold underline underline-offset-4 ${colors.text}`}>
+            Paul study: map, timeline and reading plan
+            <ArrowRightIcon className="h-4 w-4" />
+          </a>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -8,6 +8,8 @@ import { Figure } from '../components/Figure'
 import { PassageChip } from '../components/PassageChip'
 import { PassageSheet } from '../components/PassageSheet'
 import { RelatedSection } from '../components/RelatedSection'
+import { PaulStudyLink } from '../components/PaulStudyLink'
+import { paulLinkForPlace } from '../data/paulStudy'
 import { ArrowLeftIcon, ArrowRightIcon } from '../components/icons'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -79,6 +81,8 @@ export function PlacePage() {
       </div>
 
       <RelatedSection slug={place.slug} />
+
+      <PaulStudyLink link={paulLinkForPlace(place.slug, place.name, place.summary)} />
 
       <div className="mt-2 flex items-stretch justify-between gap-3 border-t border-ink/10 pt-4">
         {prevPlace ? (

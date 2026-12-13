@@ -554,6 +554,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ref]");if(
 // ----- init
 renderS();showJ("all",true);
 
+// ----- links from the rest of the site: /paul#city-cor shows that city on the map, /paul#letter-romans opens that letter
+{
+  let tgt=null;const jump=()=>{if(tgt)tgt.scrollIntoView({behavior:"instant",block:"start"})};
+  const go=()=>{
+    const h=location.hash.slice(1);let m;tgt=null;
+    if((m=/^city-([a-z]+)$/.exec(h))&&CM[m[1]]){showJ("all",true);city(m[1],true);tgt=svg.parentNode}
+    else if(m=/^letter-([a-z0-9-]+)$/.exec(h)){const i=LT.findIndex(l=>l[0].toLowerCase().replace(/ /g,"-")==m[1]);if(i>=0){tgt=$("#lg").children[i];tgt.open=true}}
+    jump();
+  };
+  go();addEventListener("hashchange",go);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(jump);
+}
+
 // ----- keep the timeline hint, the map and the cards right when the screen changes
 {
   const sc=$("#tlScroll"),box=sc.parentNode,hint=$("#tlHint");

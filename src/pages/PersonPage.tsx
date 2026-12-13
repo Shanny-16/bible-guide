@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { PEOPLE, PEOPLE_ERAS, peopleBySlug } from '../data/people'
+import { paulLinkForPerson } from '../data/paulStudy'
 import { useVersion } from '../lib/storage'
 import { BookChip } from '../components/BookChip'
 import { Figure } from '../components/Figure'
 import { PassageChip } from '../components/PassageChip'
 import { PassageSheet } from '../components/PassageSheet'
+import { PaulStudyLink } from '../components/PaulStudyLink'
 import { RelatedSection } from '../components/RelatedSection'
 import { ArrowLeftIcon, ArrowRightIcon } from '../components/icons'
 import { NotFoundPage } from './NotFoundPage'
@@ -53,6 +55,8 @@ export function PersonPage() {
         <p className="text-[17px] leading-relaxed text-ink">{person.summary}</p>
       </div>
 
+      {person.slug === 'paul' && <PaulStudyLink link={paulLinkForPerson(person.slug)} />}
+
       <div className="flex flex-col gap-2">
         <h2 className="font-heading text-lg font-semibold text-ink">Read about them</h2>
         <div className="flex flex-wrap gap-2">
@@ -73,6 +77,8 @@ export function PersonPage() {
       </div>
 
       <RelatedSection slug={person.slug} />
+
+      {person.slug !== 'paul' && <PaulStudyLink link={paulLinkForPerson(person.slug)} />}
 
       <div className="mt-2 flex items-stretch justify-between gap-3 border-t border-ink/10 pt-4">
         {prevPerson ? (

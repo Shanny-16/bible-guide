@@ -11,6 +11,8 @@ import { InsightCard } from '../components/InsightCard'
 import { NoBreak } from '../components/NoBreak'
 import { PassageChip } from '../components/PassageChip'
 import { PassageSheet } from '../components/PassageSheet'
+import { PaulStudyLink } from '../components/PaulStudyLink'
+import { paulLinkForBook } from '../data/paulStudy'
 import { VersionPicker } from '../components/VersionPicker'
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '../components/icons'
 import { NotFoundPage } from './NotFoundPage'
@@ -115,6 +117,7 @@ export function BookPage() {
 
       <CharactersList slug={book.slug} section={book.section} onOpen={setOpenRef} />
 
+      <PaulStudyLink link={paulLinkForBook(book.slug, book.name)} />
 
       <div className="flex flex-col gap-2">
         <h2 className="font-heading text-lg font-semibold text-ink">Go deeper</h2>
