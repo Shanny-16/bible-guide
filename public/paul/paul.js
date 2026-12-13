@@ -312,7 +312,18 @@ svg.addEventListener("click",e=>{
 $("#cities").addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){const g=e.target.closest(".ct");if(g){e.preventDefault();city(g.dataset.id)}}});
 $("#info").addEventListener("click",e=>{const a=e.target.closest("[data-city]");if(a){e.preventDefault();city(a.dataset.city)}if(e.target.closest("[data-back]"))back()});
 $("#zoomAll").addEventListener("click",()=>{sel=null;showJ("all")});
-function goMap(k,id){showJ(k);if(id)city(id,true);$("#map").scrollIntoView()}
+// a jump to the map from far down the page is instant: a smooth scroll over that distance takes seconds
+function goMap(k,id){showJ(k);if(id)city(id,true);const mb=svg.parentNode;mb.scrollIntoView({block:"start",behavior:Math.abs(mb.getBoundingClientRect().top)>innerHeight*1.5?"instant":"smooth"})}
+// ----- a way back: after jumping to the map from the plan, the story or the timeline, one tap returns to the same spot.
+// The spot is remembered as the thing that was tapped and where it sat on the screen, because choosing a city changes
+// the height of the map's panel and with it the position of everything below.
+let ret=null;const backB=$("#back");
+function backHide(){ret=null;backB.classList.remove("show");backB.setAttribute("aria-hidden","true");backB.tabIndex=-1}
+function backSet(label,src){ret={src,off:src.getBoundingClientRect().top,away:false};$("#backT").textContent=label;backB.classList.add("show");backB.setAttribute("aria-hidden","false");backB.tabIndex=0}
+function backWatch(){if(!ret)return;if(!ret.src.isConnected||!ret.src.getClientRects().length){backHide();return}
+  const r=ret.src.getBoundingClientRect(),seen=r.bottom>0&&r.top<innerHeight;if(!seen)ret.away=true;else if(ret.away)backHide()}
+backB.addEventListener("click",()=>{if(!ret)return;const r=ret;backHide();if(!r.src.isConnected||!r.src.getClientRects().length)return;
+  scrollTo({top:scrollY+r.src.getBoundingClientRect().top-r.off,behavior:"instant"});r.src.focus({preventScroll:true})});
 
 // ----- timeline
 const T0=30,T1=68,P=y=>((y-T0)/(T1-T0)*100);
@@ -339,7 +350,7 @@ function tdet(i){
   $("#tdet").innerHTML=`<h3>${o.t}</h3><div class="saved" style="margin-bottom:6px">${o.d}</div><p style="margin:0">${o.x}</p>${o.j?`<div class="row"><button class="btn" data-j="${o.j}" data-c="${o.c||""}">See it on the map</button></div>`:""}`;
 }
 $("#tl").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)tdet(+b.dataset.t)});
-$("#tdet").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b)goMap(b.dataset.j,b.dataset.c||null)});
+$("#tdet").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b){backSet("Back to the timeline",b);goMap(b.dataset.j,b.dataset.c||null)}});
 tdet(0);
 
 // ----- eras
@@ -355,7 +366,7 @@ const ERA=[
  {d:"c. AD 62–67",t:"Final years",j:"l",s:[28,30],c:"rom",p:["The letters to Timothy and Titus suggest that Paul was released and continued travelling: he left Titus in Crete and Timothy in Ephesus. Early Christian writers also say he reached the far west, which some take to mean Spain (Rom 15:24).","After the fire of Rome in 64, Nero turns on the Christians. Paul is imprisoned again, writes 2 Timothy, and according to church tradition is beheaded outside Rome. 'I have fought the good fight, I have finished the race, I have kept the faith' (2 Tim 4:7)."],w:"Peter is also martyred in Rome in this period, according to tradition. Nero dies in 68; Jerusalem falls in 70."}
 ];
 $("#eras").innerHTML=ERA.map((e,i)=>`<div class="era"><div class="d">${e.d}<small><span class="tag" style="background:${JC(e.j)}">${i+1}</span></small></div><div><h3>${e.t}</h3>${e.p.map(x=>`<p>${x}</p>`).join("")}<div class="world"><b>Meanwhile in the world:</b> ${e.w}</div><div class="eb"><button data-j="${e.j}" data-c="${e.c}">See on the map</button><button data-s="${e.s[0]}">Read: sessions ${e.s[0]}${e.s[1]>e.s[0]?"–"+e.s[1]:""}</button></div></div></div>`).join("");
-$("#eras").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.j)goMap(b.dataset.j,b.dataset.c);if(b.dataset.s)openS(+b.dataset.s)});
+$("#eras").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.j){backSet("Back to the story",b);goMap(b.dataset.j,b.dataset.c)}if(b.dataset.s)openS(+b.dataset.s)});
 
 // ----- sessions: [title, passage, minutes, era-group index, background, look for, reflect, map journey, city, logos]
 const S=[
@@ -468,7 +479,7 @@ function put(n){
 }
 $("#sessions").addEventListener("click",e=>{
   const d=e.target.closest("[data-done]");if(d){const n=+d.dataset.done,o=st["s"+n]||{};st["s"+n]={...o,done:!o.done};refresh();put(n);if(!o.done){const nx=nextN();if(nx>n&&nx<=S.length){$("#s"+n).open=false}}return}
-  const m=e.target.closest("[data-j]");if(m)goMap(m.dataset.j,m.dataset.c||null);
+  const m=e.target.closest("[data-j]");if(m){e.preventDefault();backSet("Back to session "+m.closest(".ses").dataset.n,m);goMap(m.dataset.j,m.dataset.c||null)}
 });
 $("#sessions").addEventListener("input",e=>{const t=e.target.closest("textarea");if(!t)return;const n=+t.dataset.n;st["s"+n]={...(st["s"+n]||{}),note:t.value};$(`[data-sv="${n}"]`).textContent="…";clearTimeout(timers[n]);timers[n]=setTimeout(()=>put(n),900)});
 $("#hideDone").addEventListener("change",refresh);
@@ -579,7 +590,8 @@ function bsKey(e){
   if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}
   else if(!e.shiftKey&&(i<0||i==f.length-1)){e.preventDefault();f[0].focus()}
 }
-const bsInert=on=>document.querySelectorAll("header.site,main,footer,#toTop").forEach(el=>{if(on)el.setAttribute("inert","");else el.removeAttribute("inert")});
+let chromeSync=()=>{};
+const bsInert=on=>{document.querySelectorAll("header.site,main,footer,#toTop,#back,#pbar").forEach(el=>{if(on)el.setAttribute("inert","");else el.removeAttribute("inert")});if(!on)chromeSync()};
 function bsOpen(ref,opener){
   const plan=refPlan(ref);if(!plan)return;
   if(!bs.el)bsBuild();
@@ -638,12 +650,22 @@ async function bsLoad(){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ref]");if(b){e.preventDefault();bsOpen(b.dataset.ref,b)}});
 
-// ----- page chrome: menu shadow once scrolled, back-to-top (same as the rest of the site)
+// ----- page chrome: menu shadow once scrolled, back-to-top (same as the rest of the site); past the top of the page
+// the site menu gives way to this page's own menu, which marks the section you are in
 {
   const top=$("#toTop"),root=document.documentElement;let fr=0;
+  const pbar=$("#pbar"),jumpNav=document.querySelector(".jump"),pl=[...pbar.querySelectorAll(".pb-links a")],secs=pl.map(a=>$(a.getAttribute("href")));let pbOn=null,cur=null;
+  const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
   const upd=()=>{fr=0;const y=scrollY,wide=matchMedia("(min-width:640px)").matches,brand=document.querySelector(".brand");
     root.classList.toggle("scrolled",y>(wide?10:Math.max(10,brand.offsetHeight-1)));
-    const show=y>600;top.classList.toggle("show",show);top.setAttribute("aria-hidden",!show);top.tabIndex=show?0:-1};
+    const show=y>600;top.classList.toggle("show",show);top.setAttribute("aria-hidden",!show);top.tabIndex=show?0:-1;
+    const on=jumpNav.getBoundingClientRect().bottom<0;
+    if(on!==pbOn){pbOn=on;root.classList.toggle("pb",on);pbar.setAttribute("aria-hidden",!on);if(on)pbar.removeAttribute("inert");else pbar.setAttribute("inert","")}
+    if(on){let c=null;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.4)c=i});
+      if(c!==cur){if(cur!=null)pl[cur].removeAttribute("aria-current");cur=c;
+        if(c!=null){const a=pl[c],box=a.parentNode;a.setAttribute("aria-current","true");box.scrollTo({left:a.offsetLeft-(box.clientWidth-a.offsetWidth)/2,behavior:calm()?"instant":"smooth"})}}}
+    backWatch()};
+  chromeSync=()=>{pbOn=null;upd()};
   addEventListener("scroll",()=>{if(!fr)fr=requestAnimationFrame(upd)},{passive:true});upd();
   top.addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"}));
 }
