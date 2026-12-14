@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { Link, useParams } from 'react-router-dom'
 import { BOOKS, bookBySlug, sectionById } from '../data/books'
 import { bibleProjectVideos, enduringWordUrl, readBookUrl } from '../data/links'
@@ -37,7 +38,8 @@ export function BookPage() {
   const [openRef, setOpenRef] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = book ? `${book.name} · Bible Notes` : 'Not found · Bible Notes'
+    if (book) setPageMeta(`${book.name} · Bible Notes`, `${book.name}: ${book.snapshot} Date, authorship, context, characters and key passages.`)
+    else setPageMeta('Not found · Bible Notes', undefined, false)
   }, [book])
 
   if (!book) {

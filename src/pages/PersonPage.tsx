@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { Link, useParams } from 'react-router-dom'
 import { PEOPLE, PEOPLE_ERAS, peopleBySlug } from '../data/people'
 import { paulLinkForPerson } from '../data/paulStudy'
@@ -19,7 +20,8 @@ export function PersonPage() {
   const [openRef, setOpenRef] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = person ? `${person.name} · Bible Notes` : 'Not found · Bible Notes'
+    if (person) setPageMeta(`${person.name} · Bible Notes`, `${person.name}: ${person.summary}`)
+    else setPageMeta('Not found · Bible Notes', undefined, false)
   }, [person])
 
   if (!person) {

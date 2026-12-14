@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setPageMeta } from '../lib/seo'
 import {
   COVENANTS,
   KEY_STORYLINE_SENTENCE,
@@ -23,7 +24,10 @@ export function StorylinePage() {
   const [openRef, setOpenRef] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = 'Storyline & timeline · Bible Notes'
+    setPageMeta(
+      'Storyline & timeline · Bible Notes',
+      'The storyline of the whole Bible in order, with a timeline of key dates, the covenants and where the prophets fit.',
+    )
   }, [])
 
   return (

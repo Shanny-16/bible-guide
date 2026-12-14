@@ -18,7 +18,7 @@ export function Footer() {
             Enduring Word
           </ExternalLink>
         </p>
-        <p className="mt-1">Made with love for our small group.</p>
+        <p className="mt-1">Made with love for everyone who wants to learn more about God's Word.</p>
       </div>
     </footer>
   )

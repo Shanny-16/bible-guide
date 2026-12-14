@@ -1,13 +1,47 @@
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { BOOKS } from './src/data/books.ts'
+import { PEOPLE } from './src/data/people.ts'
+import { PLACES } from './src/data/places.ts'
+
+const SITE_URL = 'https://biblenotes.live'
+
+// Writes sitemap.xml at build time from the same lists the pages use, so a new book, person or place
+// is listed for search engines without anyone editing the sitemap by hand.
+function sitemap(): Plugin {
+  return {
+    name: 'bible-notes-sitemap',
+    apply: 'build',
+    generateBundle() {
+      const paths = [
+        '/',
+        '/people',
+        '/places',
+        '/storyline',
+        '/paul',
+        '/about',
+        ...BOOKS.map((b) => `/book/${b.slug}`),
+        ...PEOPLE.map((p) => `/people/${p.slug}`),
+        ...PLACES.map((p) => `/places/${p.slug}`),
+      ]
+      const urls = paths.map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc></url>`).join('\n')
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      })
+    },
+  }
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    sitemap(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'icon.svg', 'apple-touch-icon-180x180.png'],
@@ -49,7 +83,7 @@ export default defineConfig({
         // People/Places pictures are cached as they are viewed, not pre-downloaded on install.
         globIgnores: ['**/img/**'],
         // The Paul study is its own static page: never answer /paul with the app's index.html.
-        navigateFallbackDenylist: [/^\/paul/],
+        navigateFallbackDenylist: [/^\/paul/, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/img/'),

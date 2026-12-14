@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { Link, useParams } from 'react-router-dom'
 import { PLACES, PLACE_ERAS, placeBySlug } from '../data/places'
 import { useVersion } from '../lib/storage'
@@ -20,7 +21,8 @@ export function PlacePage() {
   const [openRef, setOpenRef] = useState<string | null>(null)
 
   useEffect(() => {
-    document.title = place ? `${place.name} · Bible Notes` : 'Not found · Bible Notes'
+    if (place) setPageMeta(`${place.name} · Bible Notes`, `${place.name}: ${place.summary}`)
+    else setPageMeta('Not found · Bible Notes', undefined, false)
   }, [place])
 
   if (!place) {

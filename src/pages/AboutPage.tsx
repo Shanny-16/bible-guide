@@ -3,12 +3,16 @@ import { resetAllProgress, useVersion } from '../lib/storage'
 import { ExternalLink } from '../components/ExternalLink'
 import { VersionPicker } from '../components/VersionPicker'
 import { InstallAppEntry } from '../components/InstallBanner'
+import { setPageMeta } from '../lib/seo'
 
 export function AboutPage() {
   const { version, setVersion } = useVersion()
 
   useEffect(() => {
-    document.title = 'About · Bible Notes'
+    setPageMeta(
+      'About · Bible Notes',
+      "Bible Notes is a simple guide for every Christian who wants to learn more about God's Word. No login and no account.",
+    )
   }, [])
 
   function handleReset() {
@@ -24,11 +28,11 @@ export function AboutPage() {
       <section className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold text-ink">About this guide</h1>
         <p className="text-[15px] text-ink">
-          This is our small group's printed "Pastel Bible Guide," moved online. It's the same table of all 66
-          books — date, authorship, a study snapshot and key passages — plus the storyline and timeline from the
-          back page, now searchable and easy to check on a phone. No login and no account. Your reading progress is
-          saved only on your device. When you open a verse, the reference is sent to bible-api.com to fetch the
-          text, and the fonts load from Google Fonts.
+          Bible Notes is for every Christian who wants to learn more about God's Word. It has a table of all 66
+          books (date, authorship, a study snapshot and key passages), plus the people, the places, the storyline
+          and timeline, and a study of Paul, all searchable and easy to check on a phone. No login and no account.
+          Your reading progress is saved only on your device. When you open a verse, the reference is sent to
+          bible-api.com to fetch the text.
         </p>
       </section>
 

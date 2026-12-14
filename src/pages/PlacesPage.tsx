@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { PLACES, PLACE_ERAS } from '../data/places'
 import { BibleMap } from '../components/BibleMap'
 import { EraJumpBar } from '../components/EraJumpBar'
@@ -7,7 +8,10 @@ import { NoBreak } from '../components/NoBreak'
 
 export function PlacesPage() {
   useEffect(() => {
-    document.title = 'Places of the Bible · Bible Notes'
+    setPageMeta(
+      'Places of the Bible · Bible Notes',
+      'Where the story of the Bible happened, in the order it happened: each place on a map, with what it is today and where to read about it.',
+    )
   }, [])
 
   const erasWithPlaces = PLACE_ERAS.map((era) => ({ era, places: PLACES.filter((p) => p.era === era.id) })).filter(

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { PEOPLE, PEOPLE_ERAS } from '../data/people'
 import { EraJumpBar } from '../components/EraJumpBar'
 import { IndexCard } from '../components/IndexCard'
@@ -6,7 +7,10 @@ import { NoBreak } from '../components/NoBreak'
 
 export function PeoplePage() {
   useEffect(() => {
-    document.title = 'People of the Bible · Bible Notes'
+    setPageMeta(
+      'People of the Bible · Bible Notes',
+      'The main people of the Bible in the order they appear, from Adam to the early church: who they were and where to read about them.',
+    )
   }, [])
 
   const erasWithPeople = PEOPLE_ERAS.map((era) => ({ era, people: PEOPLE.filter((p) => p.era === era.id) })).filter(

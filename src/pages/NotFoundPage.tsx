@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { Link } from 'react-router-dom'
 import { BookOpenIcon } from '../components/icons'
 
 export function NotFoundPage() {
   useEffect(() => {
-    document.title = 'Page not found · Bible Notes'
+    setPageMeta('Page not found · Bible Notes', undefined, false)
   }, [])
 
   return (

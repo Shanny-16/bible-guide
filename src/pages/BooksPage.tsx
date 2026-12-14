@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { setPageMeta } from '../lib/seo'
 import { useSearchParams } from 'react-router-dom'
 import { BOOKS, SECTIONS } from '../data/books'
 import { filterBooks } from '../lib/search'
@@ -23,7 +24,7 @@ export function BooksPage() {
   const { readBooks, isRead } = useReadBooks()
 
   useEffect(() => {
-    document.title = 'Bible Notes'
+    setPageMeta('Bible Notes')
   }, [])
 
   // Keep the search words and the testament switch in the address (replace, not push, so Back leaves the page).
