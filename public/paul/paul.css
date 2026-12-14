@@ -87,7 +87,7 @@ section{padding:36px 0;scroll-margin-top:64px}
 @media (hover:hover){
   .btn:hover,.eb button:hover,.zoomb:hover,.jump a:hover,.chip[aria-pressed=false]:hover{background:var(--bg);border-color:rgba(42,40,51,.3)}
   .btn.p:hover,.go button:hover{background:#ffcbda;border-color:rgba(160,47,85,.4)}
-  .ses>summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .ses>summary:hover h3,.era>summary:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 }
 
 /* ---- map ---- */
@@ -159,13 +159,21 @@ section{padding:36px 0;scroll-margin-top:64px}
 .anchors b{display:block;font-family:var(--fh);font-size:21px;color:var(--acc)}
 
 /* ---- the story in order ---- */
-.era{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
-.era .d{font-family:var(--fh);font-weight:600;font-size:20px;line-height:1.2}
-.era .d small{display:block;font-family:var(--fb);font-size:14px;color:var(--mute);font-weight:600;margin-top:6px}
+.era-all{margin:0 0 14px}
+.era{border-top:1px solid var(--line)}
+.era:last-child{border-bottom:1px solid var(--line)}
+.era>summary{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:10px 4px 10px 0;cursor:pointer;border-radius:10px}
+.era>summary::-webkit-details-marker{display:none}
+.era>summary:active .en{transform:scale(.94)}
+.en{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;transition:transform .12s}
+.era .et h3{margin:0;font-size:19px;line-height:1.25}
+.era .d{display:block;font-size:15px;color:var(--mute);font-weight:600;margin-top:2px}
+.era .chev{display:block;margin-right:8px}
+.era .ec{padding:0 0 20px 48px}
 .era p{margin:6px 0;max-width:70ch}
 .world{border-left:4px solid var(--c5);background:var(--tint);border-radius:0 10px 10px 0;padding:8px 12px;margin:10px 0;font-size:16px;color:#55525f}
 .eb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-@media(max-width:640px){.era{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(max-width:640px){.era .ec{padding-left:0}}
 
 /* ---- reading plan ---- */
 .ptools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:6px}
