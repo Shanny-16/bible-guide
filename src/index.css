@@ -74,9 +74,12 @@
 
 @layer base {
   html {
+    /* light only: also asks phones that force dark mode to leave the colors alone */
+    color-scheme: only light;
     background-color: var(--color-cream);
+    /* room for the pinned menu, so a focused or jumped-to item is never underneath it */
+    scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
     /* our own press feedback replaces the browser's grey tap flash */
     -webkit-tap-highlight-color: transparent;
   }
@@ -102,7 +105,8 @@
     background-color: var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-body);
-    font-size: 17px;
+    /* 17px at the usual setting, and follows the reader's own text size */
+    font-size: 1.0625rem;
     line-height: 1.5;
     min-height: 100vh;
     min-height: 100svh;
@@ -157,10 +161,47 @@
   }
 }
 
+/* The sentence in index.html is for browsers too old to run the app; everyone else never sees it.
+   Kept outside the layers above, which those browsers skip. */
+.loading-note {
+  animation: loading-note 0.3s ease-out 4s backwards;
+}
+
+@keyframes loading-note {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* a soft edge wherever the menu row has more links than fit */
+.row-fade[data-more-before],
+.row-fade[data-more-after] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-before, 0px), #000 calc(100% - var(--fade-after, 0px)), transparent);
+}
+
+.row-fade[data-more-before] {
+  --fade-before: 28px;
+}
+
+.row-fade[data-more-after] {
+  --fade-after: 28px;
+}
+
+/* high-contrast modes drop fills and rings, so the chosen option gets an outline of its own */
+@media (forced-colors: active) {
+  [aria-current]:not(:focus-visible),
+  [aria-checked='true']:not(:focus-visible),
+  [aria-pressed='true']:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 .map-pulse-ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: map-pulse 2.2s ease-out infinite;
+  animation: map-pulse 2.2s ease-out 3;
 }
 
 @keyframes map-pulse {

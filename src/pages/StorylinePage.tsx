@@ -34,7 +34,7 @@ export function StorylinePage() {
     <div className="flex flex-col gap-10">
       <section className="rounded-card border border-major-deep/20 bg-major-soft px-5 py-5">
         <h1 className="font-heading text-2xl font-semibold text-major-deep">The Bible's storyline</h1>
-        <p className="mt-1.5 text-[15px] font-semibold text-major-deep">{KEY_STORYLINE_SENTENCE}</p>
+        <p className="mt-1.5 text-[0.9375rem] font-semibold text-major-deep">{KEY_STORYLINE_SENTENCE}</p>
       </section>
 
       <section className="flex flex-col gap-4">
@@ -48,7 +48,7 @@ export function StorylinePage() {
                 </span>
                 {i < STORYLINE.length - 1 && <span className="mt-1 w-px flex-1 bg-ink/15 md:hidden" aria-hidden="true" />}
               </div>
-              <div className="flex flex-1 flex-col gap-1.5 rounded-card border border-ink/10 bg-white p-3.5 md:h-full">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-card border border-ink/10 bg-white p-3.5 md:h-full">
                 <h3 className="font-heading text-base font-semibold text-ink">{step.label}</h3>
                 <p className="text-sm text-muted">
                   <NoBreak text={step.hint} />
@@ -79,7 +79,7 @@ export function StorylinePage() {
                 <span className={`font-heading font-semibold sm:w-40 sm:shrink-0 ${bc ? 'text-history-deep' : 'text-major-deep'}`}>
                   <NoBreak text={anchor.when} />
                 </span>
-                <span className="text-[15px] text-ink">
+                <span className="text-[0.9375rem] text-ink">
                   <NoBreak text={anchor.what} />
                 </span>
               </li>
@@ -128,7 +128,7 @@ export function StorylinePage() {
         <h2 className="font-heading text-xl font-semibold text-ink">New Testament study connections</h2>
         <ul className="flex flex-col gap-2">
           {NT_CONNECTIONS.map((line) => (
-            <li key={line} className="flex gap-2.5 rounded-card border border-paul-deep/20 bg-white px-4 py-3 text-[15px] text-ink">
+            <li key={line} className="flex gap-2.5 rounded-card border border-paul-deep/20 bg-white px-4 py-3 text-[0.9375rem] text-ink">
               <span className="mt-0.5 text-paul-deep">•</span>
               <span>
                 <NoBreak text={line} />

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -81,7 +82,12 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         // People/Places pictures are cached as they are viewed, not pre-downloaded on install.
-        globIgnores: ['**/img/**'],
+        // The share picture is only for link previews, and no text here needs the latin-ext fonts
+        // (a browser still fetches one from the site if a letter ever calls for it).
+        globIgnores: ['**/img/**', 'og-image.png', 'fonts/*-latin-ext.woff2'],
+        // Every link asks for /paul, not /paul/index.html, so the page is also saved under that address:
+        // it opens offline, and always with the script and styles of its own version.
+        additionalManifestEntries: [{ url: '/paul', revision: paulPageRevision() }],
         // The Paul study is its own static page: never answer /paul with the app's index.html.
         navigateFallbackDenylist: [/^\/paul/, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
@@ -124,7 +130,14 @@ export default defineConfig({
   // `vite preview` serves the same security headers as production (vercel.json),
   // so the Content-Security-Policy can be tested locally before deploying.
   preview: { headers: productionHeaders() },
+  // Safari before 16.4 ignores (width >= 40rem) media queries; this writes them as (min-width: 40rem).
+  build: { cssTarget: ['safari15.4', 'chrome99'] },
 })
+
+function paulPageRevision(): string {
+  const page = readFileSync(new URL('./public/paul/index.html', import.meta.url))
+  return createHash('md5').update(page).digest('hex')
+}
 
 function productionHeaders(): Record<string, string> {
   const config = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')) as {

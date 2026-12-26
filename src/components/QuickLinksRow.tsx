@@ -11,7 +11,7 @@ export function QuickLinksRow() {
       >
         <BookOpenIcon className="h-6 w-6 shrink-0 text-wisdom-deep" />
         <div>
-          <p className="font-heading text-[15px] font-semibold text-wisdom-deep">People</p>
+          <p className="font-heading text-[0.9375rem] font-semibold text-wisdom-deep">People</p>
           <p className="text-xs text-wisdom-deep">Meet the Bible's main figures</p>
         </div>
       </Link>
@@ -21,7 +21,7 @@ export function QuickLinksRow() {
       >
         <GlobeIcon className="h-6 w-6 shrink-0 text-major-deep" />
         <div>
-          <p className="font-heading text-[15px] font-semibold text-major-deep">Places</p>
+          <p className="font-heading text-[0.9375rem] font-semibold text-major-deep">Places</p>
           <p className="text-xs text-major-deep">See where the story happened</p>
         </div>
       </Link>

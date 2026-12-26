@@ -22,7 +22,7 @@ function InfoCard({ label, value, accentClass }: { label: string; value: string;
   return (
     <div className={`rounded-card border-l-4 ${accentClass} bg-white p-4`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-1 text-[15px] leading-snug text-ink">
+      <p className="mt-1 text-[0.9375rem] leading-snug text-ink">
         <NoBreak text={value} />
       </p>
     </div>
@@ -58,7 +58,7 @@ export function BookPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/" className="inline-flex min-h-[44px] w-fit items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+      <Link to="/" className="inline-flex min-h-[44px] w-fit items-center gap-1.5 text-sm font-semibold text-muted transition hover:text-ink active:scale-[0.97]">
         <ArrowLeftIcon className="h-4 w-4" />
         All books
       </Link>
@@ -83,7 +83,7 @@ export function BookPage() {
           }`}
         >
           <CheckIcon className="h-4 w-4" />
-          {read ? 'Marked as read' : 'Mark as read'}
+          <span>{read ? 'Marked as read' : 'Mark as read'}</span>
         </button>
 
         <ExternalLink
@@ -139,29 +139,29 @@ export function BookPage() {
         {prevBook ? (
           <Link
             to={`/book/${prevBook.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 transition hover:bg-ink/5 active:scale-[0.985]"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 [overflow-wrap:anywhere] transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               <ArrowLeftIcon className="h-3.5 w-3.5" /> Previous
             </span>
-            <span className="font-heading text-[15px] font-semibold text-ink">{prevBook.name}</span>
+            <span className="font-heading text-[0.9375rem] font-semibold text-ink">{prevBook.name}</span>
           </Link>
         ) : (
-          <span className="flex-1 rounded-card border border-ink/5 bg-cream px-4 py-2 text-sm text-muted/60" aria-hidden="true" />
+          <span className="flex-1 border border-transparent px-4" aria-hidden="true" />
         )}
 
         {nextBook ? (
           <Link
             to={`/book/${nextBook.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 text-right transition hover:bg-ink/5 active:scale-[0.985]"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 [overflow-wrap:anywhere] text-right transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               Next <ArrowRightIcon className="h-3.5 w-3.5" />
             </span>
-            <span className="font-heading text-[15px] font-semibold text-ink">{nextBook.name}</span>
+            <span className="font-heading text-[0.9375rem] font-semibold text-ink">{nextBook.name}</span>
           </Link>
         ) : (
-          <span className="flex-1 rounded-card border border-ink/5 bg-cream px-4 py-2 text-sm text-muted/60" aria-hidden="true" />
+          <span className="flex-1 border border-transparent px-4" aria-hidden="true" />
         )}
       </div>
 

@@ -16,7 +16,7 @@ export function AboutPage() {
   }, [])
 
   function handleReset() {
-    const confirmed = window.confirm('Reset your read-progress on this device? This cannot be undone.')
+    const confirmed = window.confirm('Reset your reading progress on this device? This cannot be undone.')
     if (confirmed) {
       resetAllProgress()
       window.location.reload()
@@ -27,10 +27,11 @@ export function AboutPage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl font-semibold text-ink">About this guide</h1>
-        <p className="text-[15px] text-ink">
-          Bible Notes is for every Christian who wants to learn more about God's Word. It has a table of all 66
-          books (date, authorship, a study snapshot and key passages), plus the people, the places, the storyline
-          and timeline, and a study of Paul, all searchable and easy to check on a phone. No login and no account.
+        <p className="text-[0.9375rem] text-ink">
+          Bible Notes is for every Christian who wants to learn more about God's Word. It has a page for each of
+          the 66 books (date, authorship, a short summary and key passages), plus the people, the places, the
+          storyline and timeline, and a study of Paul, all easy to check on a phone, with search across books,
+          people and places. No login and no account.
           Your reading progress is saved only on your device. When you open a verse, the reference is sent to
           bible-api.com to fetch the text.
         </p>
@@ -41,15 +42,15 @@ export function AboutPage() {
         <dl className="flex flex-col gap-3 rounded-card border border-ink/10 bg-white p-4">
           <div>
             <dt className="font-semibold text-ink">"Trad."</dt>
-            <dd className="text-[15px] text-muted">Short for traditional attribution — what the church has historically believed about who wrote a book.</dd>
+            <dd className="text-[0.9375rem] text-muted">Short for traditional attribution — what the church has historically believed about who wrote a book.</dd>
           </div>
           <div>
             <dt className="font-semibold text-ink">"debated"</dt>
-            <dd className="text-[15px] text-muted">Scholars disagree on the date or author; this guide notes the disagreement rather than picking a side.</dd>
+            <dd className="text-[0.9375rem] text-muted">Scholars disagree on the date or author; this guide notes the disagreement rather than picking a side.</dd>
           </div>
           <div>
             <dt className="font-semibold text-ink">"c."</dt>
-            <dd className="text-[15px] text-muted">Short for circa — approximately.</dd>
+            <dd className="text-[0.9375rem] text-muted">Short for circa — approximately.</dd>
           </div>
         </dl>
         <p className="text-sm text-muted">
@@ -59,7 +60,7 @@ export function AboutPage() {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-xl font-semibold text-ink">Bible version</h2>
-        <p className="text-sm text-muted">Used for every "Read on Bible Gateway" link and passage chip. Saved on this device.</p>
+        <p className="text-sm text-muted">Used for every Bible Gateway link. The verse pop-up shows World English Bible or King James text. Saved on this device.</p>
         <div className="max-w-xs">
           <VersionPicker value={version} onChange={setVersion} id="about-version" />
         </div>
@@ -67,7 +68,7 @@ export function AboutPage() {
 
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-xl font-semibold text-ink">Sources</h2>
-        <ul className="flex flex-col gap-1.5 text-[15px]">
+        <ul className="flex flex-col gap-1.5 text-[0.9375rem]">
           <li>
             <ExternalLink href="https://www.biblegateway.com">Bible Gateway</ExternalLink> — full Bible text in many versions.
           </li>

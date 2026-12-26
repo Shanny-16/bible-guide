@@ -48,14 +48,14 @@ export function PlacePage() {
           </span>
         )}
         <h1 className="font-heading text-3xl font-semibold text-ink sm:text-4xl">{place.name}</h1>
-        <p className="text-sm text-muted">{place.today}</p>
-        <p className="text-[15px] italic text-muted">{place.tagline}</p>
+        <p className="text-sm text-muted">Today: {place.today}</p>
+        <p className="text-[0.9375rem] italic text-muted">{place.tagline}</p>
       </div>
 
       <Figure slug={place.slug} variant="detail" />
 
       <div className="rounded-card border border-ink/10 bg-white p-4">
-        <p className="text-[17px] leading-relaxed text-ink">{place.summary}</p>
+        <p className="text-[1.0625rem] leading-relaxed text-ink">{place.summary}</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -90,29 +90,29 @@ export function PlacePage() {
         {prevPlace ? (
           <Link
             to={`/places/${prevPlace.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 hover:bg-ink/5"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 [overflow-wrap:anywhere] transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               <ArrowLeftIcon className="h-3.5 w-3.5" /> Previous
             </span>
-            <span className="font-heading text-[15px] font-semibold text-ink">{prevPlace.name}</span>
+            <span className="font-heading text-[0.9375rem] font-semibold text-ink">{prevPlace.name}</span>
           </Link>
         ) : (
-          <span className="flex-1 rounded-card border border-ink/5 bg-cream px-4 py-2 text-sm text-muted/60" aria-hidden="true" />
+          <span className="flex-1 border border-transparent px-4" aria-hidden="true" />
         )}
 
         {nextPlace ? (
           <Link
             to={`/places/${nextPlace.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 text-right hover:bg-ink/5"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 [overflow-wrap:anywhere] text-right transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               Next <ArrowRightIcon className="h-3.5 w-3.5" />
             </span>
-            <span className="font-heading text-[15px] font-semibold text-ink">{nextPlace.name}</span>
+            <span className="font-heading text-[0.9375rem] font-semibold text-ink">{nextPlace.name}</span>
           </Link>
         ) : (
-          <span className="flex-1 rounded-card border border-ink/5 bg-cream px-4 py-2 text-sm text-muted/60" aria-hidden="true" />
+          <span className="flex-1 border border-transparent px-4" aria-hidden="true" />
         )}
       </div>
 

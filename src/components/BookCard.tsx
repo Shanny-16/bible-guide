@@ -26,18 +26,24 @@ export function BookCard({ book, isRead }: BookCardProps) {
         </span>
       )}
 
-      <div className={`flex items-center gap-2 ${isRead ? "pr-6" : ""}`}>
-        <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${colors.bg} ${colors.text}`}>
+      {/* Floats, so a name too long to sit beside the number moves under it and gets the whole card width. */}
+      <div className="flow-root">
+        {isRead && <span className="float-right h-6 w-6" aria-hidden="true" />}
+        <span className={`float-left mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${colors.bg} ${colors.text}`}>
           {book.num}
         </span>
-        <h3 className="font-heading text-[17px] font-semibold leading-tight text-ink">{book.name}</h3>
+        <h3 className="float-left max-w-full pt-px font-heading text-[1.0625rem] font-semibold leading-tight text-ink [overflow-wrap:anywhere] max-[373px]:text-[0.9375rem]">
+          {book.name}
+          {isRead && <span className="sr-only"> (marked as read)</span>}
+        </h3>
       </div>
 
       <p className="line-clamp-3 text-sm leading-snug text-muted">
         <NoBreak text={book.snapshot} />
       </p>
 
-      <p className="mt-auto line-clamp-2 pt-1 text-xs leading-snug text-muted"><NoBreak text={book.date} />
+      <p className="mt-auto line-clamp-2 pt-1 text-xs leading-snug text-muted">
+        <NoBreak text={book.date} />
       </p>
     </Link>
   )

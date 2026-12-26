@@ -20,7 +20,7 @@ export function PersonPage() {
   const [openRef, setOpenRef] = useState<string | null>(null)
 
   useEffect(() => {
-    if (person) setPageMeta(`${person.name} · Bible Notes`, `${person.name}: ${person.summary}`)
+    if (person) setPageMeta(`${person.name} in the Bible · Bible Notes`, `${person.name}: ${person.summary}`)
     else setPageMeta('Not found · Bible Notes', undefined, false)
   }, [person])
 
@@ -48,13 +48,13 @@ export function PersonPage() {
         )}
         <h1 className="font-heading text-3xl font-semibold text-ink sm:text-4xl">{person.name}</h1>
         <p className="text-sm text-muted">{person.dates}</p>
-        <p className="text-[15px] italic text-muted">{person.tagline}</p>
+        <p className="text-[0.9375rem] italic text-muted">{person.tagline}</p>
       </div>
 
       <Figure slug={person.slug} variant="detail" />
 
       <div className="rounded-card border border-ink/10 bg-white p-4">
-        <p className="text-[17px] leading-relaxed text-ink">{person.summary}</p>
+        <p className="text-[1.0625rem] leading-relaxed text-ink">{person.summary}</p>
       </div>
 
       {person.slug === 'paul' && <PaulStudyLink link={paulLinkForPerson(person.slug)} />}
@@ -86,29 +86,29 @@ export function PersonPage() {
         {prevPerson ? (
           <Link
             to={`/people/${prevPerson.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 hover:bg-ink/5"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-start justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 [overflow-wrap:anywhere] transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               <ArrowLeftIcon className="h-3.5 w-3.5" /> Previous
             </span>
-            <span className="font-heading text-[15px] font-semibold text-ink">{prevPerson.name}</span>
+            <span className="font-heading text-[0.9375rem] font-semibold text-ink">{prevPerson.name}</span>
           </Link>
         ) : (
-          <span className="flex-1 rounded-card border border-ink/5 bg-cream px-4 py-2 text-sm text-muted/60" aria-hidden="true" />
+          <span className="flex-1 border border-transparent px-4" aria-hidden="true" />
         )}
 
         {nextPerson ? (
           <Link
             to={`/people/${nextPerson.slug}`}
-            className="flex min-h-[44px] flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 text-right hover:bg-ink/5"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-end justify-center gap-0.5 rounded-card border border-ink/10 bg-white px-4 py-2 [overflow-wrap:anywhere] text-right transition hover:bg-ink/5 active:scale-[0.985]"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
               Next <ArrowRightIcon className="h-3.5 w-3.5" />
             </span>
-            <span className="font-heading text-[15px] font-semibold text-ink">{nextPerson.name}</span>
+            <span className="font-heading text-[0.9375rem] font-semibold text-ink">{nextPerson.name}</span>
           </Link>
         ) : (
-          <span className="flex-1 rounded-card border border-ink/5 bg-cream px-4 py-2 text-sm text-muted/60" aria-hidden="true" />
+          <span className="flex-1 border border-transparent px-4" aria-hidden="true" />
         )}
       </div>
 

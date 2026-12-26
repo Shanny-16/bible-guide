@@ -41,7 +41,9 @@ export function isStandaloneDisplay(): boolean {
 
 export function isIOSDevice(): boolean {
   try {
-    return /iphone|ipad|ipod/i.test(navigator.userAgent)
+    const ua = navigator.userAgent
+    // Browsers built into other apps (Facebook, Instagram...) have no "Add to Home Screen". Most leave out "Safari/".
+    return /iphone|ipad|ipod/i.test(ua) && /safari\//i.test(ua) && !/FBAN|FBAV|FB_IAB|Instagram|Line\/|Messenger/i.test(ua)
   } catch {
     return false
   }

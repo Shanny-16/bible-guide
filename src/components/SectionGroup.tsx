@@ -21,13 +21,13 @@ export function SectionGroup({ section, books, isRead }: SectionGroupProps) {
             {section.name}
           </h2>
           <span className={`text-sm font-medium ${colors.text}`}>
-            {books.length} {books.length === 1 ? 'book' : 'books'}
+            {`${books.length} ${books.length === 1 ? 'book' : 'books'}`}
           </span>
         </div>
         <p className={`mt-0.5 text-sm ${colors.text}`}>{section.blurb}</p>
         {section.id === 'paul' && (
           // The Paul study is a separate static page, so a plain link.
-          <a href="/paul" className={`mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold underline underline-offset-4 ${colors.text}`}>
+          <a href="/paul" className={`mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold underline underline-offset-4 active:opacity-70 ${colors.text}`}>
             Paul study: map, timeline and reading plan
             <ArrowRightIcon className="h-4 w-4" />
           </a>

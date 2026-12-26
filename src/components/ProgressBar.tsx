@@ -14,7 +14,7 @@ export function ProgressBar({ readCount, total }: ProgressBarProps) {
       <p className="text-sm font-semibold text-ink">
         You've marked {readCount} of {total} books as read
       </p>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-minor-soft" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-minor-soft" role="progressbar" aria-label="Books read" aria-valuetext={`${readCount} of ${total} books`} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-minor-deep transition-[width]" style={{ width: `${percent}%` }} />
       </div>
     </div>

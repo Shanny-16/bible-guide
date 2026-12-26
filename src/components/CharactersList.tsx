@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { SectionId } from '../data/books'
+import { bookBySlug, type SectionId } from '../data/books'
 import { CHARACTERS } from '../data/characters'
 import { sectionColors } from '../lib/sectionColors'
 import { personSlugForCharacter } from '../lib/peopleLinks'
@@ -18,6 +18,9 @@ export function CharactersList({ slug, section, onOpen }: CharactersListProps) {
   if (!characters || characters.length === 0) return null
 
   const colors = sectionColors(section)
+  // A one-chapter book has no chapter worth naming: every button opens the whole book.
+  const book = bookBySlug(slug)
+  const oneChapter = book?.chapters === 1
 
   return (
     <div className="flex flex-col gap-2">
@@ -36,7 +39,7 @@ export function CharactersList({ slug, section, onOpen }: CharactersListProps) {
               {i + 1}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-heading text-[16px] font-semibold leading-snug text-ink">
+              <p className="font-heading text-[1rem] font-semibold leading-snug text-ink">
                 {(() => {
                   const personSlug = personSlugForCharacter(c.name)
                   return personSlug ? (
@@ -52,16 +55,17 @@ export function CharactersList({ slug, section, onOpen }: CharactersListProps) {
                   )
                 })()}
               </p>
-              <p className="text-[15px] leading-snug text-muted">{c.role}</p>
+              <p className="text-[0.9375rem] leading-snug text-muted">{c.role}</p>
             </div>
             {c.where && (
               <button
                 type="button"
                 onClick={() => onOpen(c.where!.ref)}
+                aria-label={oneChapter ? `Read ${book.name}` : undefined}
                 className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-cream active:scale-[0.97] active:bg-cream"
               >
                 <BookOpenIcon className="h-3.5 w-3.5 shrink-0" />
-                ch. {c.where.label}
+                {oneChapter ? 'Read' : `${slug === 'psalms' ? 'Ps.' : 'ch.'} ${c.where.label}`}
               </button>
             )}
           </div>

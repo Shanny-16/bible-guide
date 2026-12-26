@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paul: journeys, letters and world · Bible Notes</title>
 <meta name="description" content="A self-paced study of the apostle Paul: a map of his journeys, a timeline of his life and letters, historical context and a 30-day reading plan.">
-<meta name="claude:search" content="A personal Bible study companion on the apostle Paul. It has an interactive map of his journeys, a visual timeline that places his letters and the Roman rulers of his day, and a self-paced reading plan of 30 sessions that follows Acts and the letters in the order things happened. Each session has historical background, things to look for, a reflection question and a notes box, and progress is saved. Also includes letter summaries, a people guide.">
+<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/paul/paul.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
 <meta name="theme-color" content="#FBF8F2">
+<meta name="color-scheme" content="only light">
 <link rel="canonical" href="https://biblenotes.live/paul">
 <meta property="og:title" content="Paul: journeys, letters and world · Bible Notes">
 <meta property="og:description" content="A self-paced study of the apostle Paul: a map of his journeys, a timeline of his life and letters, and a 30-day reading plan.">
@@ -46,11 +48,15 @@
       <p>A self-paced study of the apostle Paul, from Tarsus to Rome. Follow his travels on the map, see where each letter fits on the timeline, and read Acts and the letters in the order the events happened.</p>
     </div>
     <div class="go" aria-live="polite">
-      <b>Your reading plan</b>
+      <b>30-session reading plan</b>
       <div class="t" id="goT">Session 1: Saul the persecutor</div>
       <div class="bar"><i id="goBar"></i></div>
       <div class="n" id="goN">0 of 30 sessions done</div>
-      <button id="goBtn"><span class="bl-l">Continue reading</span><span class="bl-s">Continue</span></button>
+      <button id="goBtn"><span class="bl-l">Start reading</span><span class="bl-s">Start</span></button>
+      <div class="ask" role="group" aria-labelledby="goAsk" aria-live="off" hidden>
+        <p id="goAsk">Start again from session 1? This clears your done ticks. Your notes are kept.</p>
+        <button class="btn p" type="button" data-yes>Yes, start again</button><button class="btn" type="button" data-no>Not now</button>
+      </div>
     </div>
   </div>
   <nav class="jump" aria-label="On this page">
@@ -111,14 +117,24 @@
       <label><input type="checkbox" id="hideDone"> Hide finished sessions</label>
     </div>
     <p class="saved" id="store">Your progress and notes are saved on this device only.</p>
+    <p class="vh" id="say" role="status"></p>
     <div id="sessions"></div>
+    <div class="fin" id="fin" role="group" aria-labelledby="finT" tabindex="-1" hidden>
+      <h3 id="finT">You finished the whole plan.</h3>
+      <p>All 30 sessions are done. Any notes you wrote are still in their sessions.</p>
+      <button class="btn p" id="finBtn" type="button">Start again</button>
+      <div class="ask" role="group" aria-labelledby="finAsk" aria-live="off" hidden>
+        <p id="finAsk">Start again from session 1? This clears your done ticks. Your notes are kept.</p>
+        <button class="btn p" type="button" data-yes>Yes, start again</button><button class="btn" type="button" data-no>Not now</button>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="letters">
   <div class="wrap">
     <h2>The thirteen letters</h2>
-    <p class="lead">In your Bible the letters are arranged mostly by length, longest first. Here they are in the order Paul probably wrote them. The colour on top shows the period of his life.</p>
+    <p class="lead">In your Bible the letters are arranged mostly by length, longest first. Here they are in the order Paul probably wrote them. The color on top shows the period of his life.</p>
     <div class="lg" id="lg"></div>
     <p class="saved note">A note on authorship: the church has always received all thirteen as Paul's. Some modern scholars question whether Paul wrote Ephesians, Colossians, 2 Thessalonians and the pastoral letters (1–2 Timothy, Titus), mostly because of differences in style and vocabulary. Many others answer that Paul used secretaries, such as Tertius (Rom 16:22), and wrote to different situations. A good commentary will lay out both sides.</p>
   </div>
@@ -127,7 +143,7 @@
 <section id="people">
   <div class="wrap">
     <h2>People around Paul</h2>
-    <p class="lead">Paul almost never travelled alone. These are the friends, co-workers and officials who appear again and again.</p>
+    <p class="lead">Paul almost never traveled alone. These are the friends, co-workers and officials who appear again and again.</p>
     <div class="pg" id="pg"></div>
   </div>
 </section>
@@ -146,7 +162,7 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap"><p>Bible references only; read the passages in your own translation. Dates follow a widely used chronology (conversion about AD 33–34, Gallio AD 51–52) and are approximate. Photos and further history for each city are linked to Wikipedia from the map.</p></div></footer>
+<footer><div class="wrap"><p>Tap an underlined reference to read it here (World English Bible or King James), or read it in your own Bible. Dates follow a widely used chronology (conversion about AD 33–34, Gallio AD 51–52) and are approximate. Photos and further history for each city are linked to Wikipedia from the map.</p></div></footer>
 <button class="back" id="back" type="button" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8.5 5 L3.5 10 L8.5 15 M4 10 H16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backT">Back</span></button>
 <button class="totop" id="toTop" type="button" aria-label="Back to top" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 12 L10 6 L15.5 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 

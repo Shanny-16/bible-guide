@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { VersionCode } from '../data/links'
 import { passageUrl } from '../data/links'
 import type { PassageText, TextTranslation, Verse } from '../lib/bibleText'
-import { PassageError, TEXT_TRANSLATIONS, loadPassage, spansChapters } from '../lib/bibleText'
+import { PassageError, TEXT_TRANSLATIONS, countVerses, displayRef, loadPassage, spansChapters } from '../lib/bibleText'
 import { useTextTranslation } from '../lib/storage'
 import { useModalLayer } from '../lib/useModalLayer'
 import { CloseIcon } from './icons'
@@ -18,8 +18,24 @@ interface PassageSheetProps {
 
 type LoadState =
   | { status: 'loading' }
-  | { status: 'error'; busy: boolean }
+  | { status: 'error'; message: string }
   | { status: 'success'; data: PassageText }
+
+function errorMessage(err: unknown): string {
+  const code = err instanceof PassageError ? err.code : null
+  if (code === 'rate_limited') return 'The verse service is busy. Please try again in a few seconds.'
+  if (code === 'not_found') return "We couldn't find this passage. Please check the chapter and verse numbers."
+  if (!navigator.onLine) {
+    return "You're offline. Passages you have opened before still work, but this one needs an internet connection."
+  }
+  if (code === 'timeout') return 'This is taking longer than it should. Your connection may be slow. Please try again.'
+  return "Couldn't load this passage right now."
+}
+
+/** Room for one verse in px (about three lines), used to size the sheet before the text arrives. */
+const VERSE_HEIGHT = 72
+/** Beyond this many verses the text scrolls anyway. */
+const MAX_RESERVED_VERSES = 7
 
 function TranslationToggle({ value, onChange }: { value: TextTranslation; onChange: (v: TextTranslation) => void }) {
   return (
@@ -55,7 +71,7 @@ function VerseBody({ data, reference }: { data: PassageText; reference: string }
       {groups.map((g) => (
         <div key={g.chapter}>
           {multiChapter && <h3 className="mb-1.5 font-heading text-base font-semibold text-ink">Chapter {g.chapter}</h3>}
-          <p className="text-[16px] leading-relaxed text-ink">
+          <p className="text-[1rem] leading-relaxed text-ink">
             {g.verses.map((v) => (
               <span key={v.verse}>
                 <sup className="mr-1 text-xs font-semibold text-muted">{v.verse}</sup>
@@ -99,7 +115,7 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
       cancelAnimationFrame(raf)
       window.clearTimeout(focusTimer)
       setVisible(false)
-      lastActiveRef.current?.focus()
+      lastActiveRef.current?.focus({ preventScroll: true })
       lastActiveRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,7 +130,7 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
       .then((data) => setState({ status: 'success', data }))
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
-          setState({ status: 'error', busy: err instanceof PassageError && err.code === 'rate_limited' })
+          setState({ status: 'error', message: errorMessage(err) })
         }
       })
     return () => controller.abort()
@@ -122,10 +138,14 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
 
   if (reference === null) return null
 
+  // Whole chapters fill the sheet, so it opens at full height; a few verses reserve about what they need.
+  // Either way the top edge and the close button stay put when the text arrives.
+  const verseCount = countVerses(reference)
+  const reservedHeight = verseCount === null ? undefined : Math.min(verseCount, MAX_RESERVED_VERSES) * VERSE_HEIGHT
   const translationLabel = TEXT_TRANSLATIONS.find((t) => t.code === translation)?.label ?? TEXT_TRANSLATIONS[0].label
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 [@media(max-height:480px)]:p-0">
       <div className="absolute inset-0 bg-ink/40" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
@@ -133,16 +153,15 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-cream shadow-xl transition-[transform,opacity] duration-300 ease-out sm:max-h-[80dvh] sm:max-w-lg sm:rounded-[20px] ${
-          visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-        }`}
+        className={`relative z-10 flex max-h-[calc(85*var(--vh))] w-full flex-col overflow-hidden rounded-t-[20px] bg-cream shadow-xl transition-[transform,opacity] duration-300 ease-out [--vh:1vh] supports-[height:1dvh]:[--vh:1dvh] sm:max-h-[calc(80*var(--vh))] sm:max-w-lg sm:rounded-[20px] [@media(max-height:480px)]:max-h-[calc(100*var(--vh))] [@media(max-height:480px)]:overflow-y-auto [@media(max-height:480px)]:rounded-none ${
+          verseCount === null ? 'min-h-[calc(85*var(--vh))] sm:min-h-[calc(80*var(--vh))] [@media(max-height:480px)]:min-h-[calc(100*var(--vh))]' : ''
+        } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}
       >
-        <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-ink/15 sm:hidden" aria-hidden="true" />
-
-        <div className="flex items-start justify-between gap-3 border-b border-ink/10 px-4 py-3 sm:px-5">
-          <div className="flex flex-col gap-1.5">
+        {/* On a phone held sideways the whole sheet scrolls under this one slim row, so the verses get the screen. */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 bg-cream px-4 py-3 sm:px-5 [@media(max-height:480px)]:sticky [@media(max-height:480px)]:top-0 [@media(max-height:480px)]:z-10 [@media(max-height:480px)]:items-center [@media(max-height:480px)]:py-1.5">
+          <div className="flex flex-col items-start gap-1.5 [@media(max-height:480px)]:min-w-0 [@media(max-height:480px)]:flex-1 [@media(max-height:480px)]:flex-row [@media(max-height:480px)]:items-center [@media(max-height:480px)]:justify-between [@media(max-height:480px)]:gap-3">
             <h2 id={titleId} className="font-heading text-lg font-semibold text-ink sm:text-xl">
-              {reference}
+              {displayRef(reference)}
             </h2>
             <TranslationToggle value={translation} onChange={setTranslation} />
           </div>
@@ -158,11 +177,15 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
         </div>
 
         <div
-          className="flex-1 overflow-y-auto px-4 py-4 sm:px-5"
-          style={state.status === 'success' ? undefined : { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+          className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 [@media(max-height:480px)]:flex-[1_0_auto] [@media(max-height:480px)]:overflow-visible"
+          style={state.status !== 'error' ? undefined : { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
         >
           {state.status === 'loading' && (
-            <div className="flex flex-col items-center justify-center gap-3 py-10 text-center" aria-live="polite">
+            <div
+              className={`flex flex-col items-center justify-center gap-3 text-center ${verseCount === null ? 'py-10' : ''}`}
+              style={{ minHeight: reservedHeight }}
+              aria-live="polite"
+            >
               <div className="flex gap-1.5">
                 <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-gospels-soft" style={{ animationDelay: '0ms' }} />
                 <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-major-soft" style={{ animationDelay: '150ms' }} />
@@ -174,10 +197,8 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
 
           {state.status === 'error' && (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <p role="alert" className="text-[15px] text-ink">
-                {state.busy
-                  ? 'The verse service is busy. Please try again in a few seconds.'
-                  : "Couldn't load this passage right now."}
+              <p role="alert" className="text-[0.9375rem] text-ink">
+                {state.message}
               </p>
               <button
                 type="button"
@@ -197,23 +218,25 @@ export function PassageSheet({ reference, onClose, version }: PassageSheetProps)
           )}
 
           {state.status === 'success' && (
-            <>
-              <VerseBody data={state.data} reference={reference} />
+            <div style={{ minHeight: reservedHeight }}>
+              <VerseBody key={state.data.translation} data={state.data} reference={reference} />
               {state.data.truncated && (
                 <p className="mt-3 text-xs text-muted">
                   Showing the first 6 chapters. Use the Bible Gateway link for the rest.
                 </p>
               )}
-            </>
+            </div>
           )}
         </div>
 
-        {state.status === 'success' && (
+        {state.status !== 'error' && (
           <div
-            className="flex flex-col gap-2 border-t border-ink/10 bg-white px-4 pt-3 sm:px-5"
+            className="flex shrink-0 flex-col gap-2 border-t border-ink/10 bg-white px-4 pt-3 sm:px-5"
             style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
           >
-            <p className="text-xs text-muted">Text: {state.data.translationName || translationLabel} (public domain).</p>
+            <p className="text-xs text-muted">
+              {`Text: ${(state.status === 'success' && state.data.translationName) || translationLabel} (public domain).`}
+            </p>
             <ExternalLink
               href={passageUrl(reference, version)}
               underline={false}

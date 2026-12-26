@@ -1,3 +1,5 @@
+import { displayRef } from '../lib/bibleText'
+
 interface PassageChipProps {
   label: string
   reference: string
@@ -13,7 +15,7 @@ export function PassageChip({ label, reference, onOpen }: PassageChipProps) {
       onClick={() => onOpen(reference)}
       className="inline-flex min-h-[44px] items-center rounded-full border border-ink/15 bg-white px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-cream active:bg-cream"
     >
-      {label}
+      {displayRef(label)}
     </button>
   )
 }

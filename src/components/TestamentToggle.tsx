@@ -32,7 +32,7 @@ export function TestamentToggle({ value, onChange }: TestamentToggleProps) {
   }
 
   return (
-    <div role="radiogroup" aria-label="Filter by testament" onKeyDown={onKeyDown} className="flex rounded-full border border-ink/15 bg-white p-1">
+    <div role="radiogroup" aria-label="Filter by testament" onKeyDown={onKeyDown} className="flex flex-wrap rounded-[27px] border border-ink/15 bg-white p-1">
       {OPTIONS.map((opt, i) => {
         const isActive = value === opt.value
         return (
@@ -47,7 +47,7 @@ export function TestamentToggle({ value, onChange }: TestamentToggleProps) {
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(opt.value)}
             className={`min-h-[44px] flex-1 rounded-full px-1 text-sm font-semibold leading-tight transition active:scale-[0.97] ${
-              isActive ? 'bg-major-soft text-major-deep' : 'text-muted hover:text-ink'
+              isActive ? 'bg-major-soft text-major-deep ring-1 ring-inset ring-major-deep/70' : 'text-muted hover:text-ink'
             }`}
           >
             {opt.label}

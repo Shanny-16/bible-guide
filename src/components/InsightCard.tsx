@@ -20,7 +20,7 @@ export function InsightCard({ slug, section }: InsightCardProps) {
       <h2 className="font-heading text-lg font-semibold text-ink">Worth noticing</h2>
       <div className={`flex max-w-[40rem] items-start gap-3 rounded-card border ${colors.border} ${colors.bg} p-4`}>
         <BookOpenIcon className={`mt-0.5 h-5 w-5 shrink-0 ${colors.text}`} />
-        <p className={`text-[16px] leading-relaxed ${colors.text}`}>{text}</p>
+        <p className={`text-[1rem] leading-relaxed ${colors.text}`}>{text}</p>
       </div>
     </div>
   )

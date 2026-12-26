@@ -14,7 +14,7 @@ export function PaulStudyLink({ link }: { link: PaulLink | null }) {
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-xs font-semibold uppercase tracking-wide">Paul study</span>
-        <span className="font-heading text-[17px] font-semibold leading-snug">{link.title}</span>
+        <span className="font-heading text-[1.0625rem] font-semibold leading-snug">{link.title}</span>
         <span className="text-sm">{link.text}</span>
       </span>
       <ArrowRightIcon className="h-5 w-5 shrink-0" />

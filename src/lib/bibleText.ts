@@ -26,7 +26,7 @@ export interface PassageText {
   truncated?: boolean
 }
 
-export type PassageErrorCode = 'rate_limited' | 'empty' | 'http' | 'api'
+export type PassageErrorCode = 'rate_limited' | 'timeout' | 'not_found' | 'empty' | 'http' | 'api'
 
 /** Error with a code the UI can recognise (e.g. to show a "service is busy" message for HTTP 429). */
 export class PassageError extends Error {
@@ -64,6 +64,24 @@ export function parseRef(ref: string): ParsedRef {
   const a = Number(m[1])
   const b = m[2] ? Number(m[2]) : a
   return { book, chapters: a <= b ? [a, b] : [b, a] }
+}
+
+/** How a reference is written for people: one psalm is "Psalm 23", not "Psalms 23". For display only. */
+export function displayRef(ref: string): string {
+  return ref.replace(/^Psalms (?=\d+(?::[\d,–-]+)?$)/, 'Psalm ')
+}
+
+/** How many verses a reference such as "Lamentations 3:22-23,31-33" names; null for whole chapters. */
+export function countVerses(ref: string): number | null {
+  const { verseSpec } = parseRef(ref)
+  if (!verseSpec) return null
+  return verseSpec
+    .slice(verseSpec.indexOf(':') + 1)
+    .split(',')
+    .reduce((total, part) => {
+      const [from, to = from] = part.split('-').map(Number)
+      return total + (to >= from ? to - from + 1 : 1)
+    }, 0)
 }
 
 const MAX_CHAPTERS = 6
@@ -190,14 +208,36 @@ interface ApiResponse {
   error?: string
 }
 
+/** Per request: a long passage is several requests, and each one that arrives is kept for the next try. */
+const TIMEOUT_MS = 12_000
+
 async function fetchOne(query: string, translation: TextTranslation, signal?: AbortSignal): Promise<ApiResponse> {
   const url = `https://bible-api.com/${encodeURIComponent(query).replace(/%20/g, '+')}?translation=${translation}`
-  const res = await fetch(url, { signal })
-  if (res.status === 429) throw new PassageError('rate_limited', 'The verse service is busy (429)')
-  if (!res.ok) throw new PassageError('http', `Could not load passage (${res.status})`)
-  const data = (await res.json()) as ApiResponse
-  if (data.error) throw new PassageError('api', data.error)
-  return data
+  // Its own controller rather than AbortSignal.any, which iPhones before iOS 17.4 do not have.
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  if (signal?.aborted) abort()
+  signal?.addEventListener('abort', abort)
+  let timedOut = false
+  const timer = window.setTimeout(() => {
+    timedOut = true
+    abort()
+  }, TIMEOUT_MS)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    if (res.status === 429) throw new PassageError('rate_limited', 'The verse service is busy (429)')
+    if (res.status === 404) throw new PassageError('not_found', 'The verse service has no such passage (404)')
+    if (!res.ok) throw new PassageError('http', `Could not load passage (${res.status})`)
+    const data = (await res.json()) as ApiResponse
+    if (data.error) throw new PassageError('api', data.error)
+    return data
+  } catch (err) {
+    if (timedOut) throw new PassageError('timeout', 'The verse service took too long to answer')
+    throw err
+  } finally {
+    window.clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
+  }
 }
 
 /** Fetch one piece (a chapter or a verse list), using the cache first and caching only non-empty results. */

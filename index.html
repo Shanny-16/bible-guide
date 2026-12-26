@@ -9,6 +9,7 @@
       content="A simple guide to help you read God's Word: date, authorship, context, characters and key passages for all 66 books, plus the storyline and timeline."
     />
     <meta name="theme-color" content="#FBF8F2" />
+    <meta name="color-scheme" content="only light" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
 
@@ -21,7 +22,6 @@
       property="og:description"
       content="A simple guide to help you read God's Word: all 66 books with context, characters and key passages."
     />
-    <meta property="og:url" content="https://biblenotes.live" />
     <meta property="og:image" content="https://biblenotes.live/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -33,7 +33,9 @@
     <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <p class="loading-note" style="padding: 2rem 1rem; text-align: center">Bible Notes is loading. If this message stays, your browser may need an update.</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -10,23 +10,38 @@ function upsert(selector: string, create: () => HTMLElement): HTMLElement {
   return document.head.querySelector<HTMLElement>(selector) ?? document.head.appendChild(create())
 }
 
+/** Shortens a long description to whole sentences, or failing that to whole words. */
+function shorten(text: string): string {
+  if (text.length <= 200) return text
+  // A sentence ends at . ! or ? followed by a capital, so "c. 2000" does not count.
+  const sentences = text.match(/^[\s\S]{0,199}[.!?]["'”’]?(?=\s+["'“‘]?[A-Z])/)
+  if (sentences) return sentences[0]
+  return `${text.slice(0, 198).replace(/[,;:]?\s+\S*$/, '')}...`
+}
+
 /** Sets the tab title, the description search engines show, and the canonical address for the current page. */
 export function setPageMeta(title: string, description: string = DEFAULT_DESCRIPTION, index = true): void {
   document.title = title
 
-  const text = description.length > 200 ? `${description.slice(0, 197).trimEnd()}...` : description
+  const text = shorten(description)
   upsert('meta[name="description"]', () => {
     const el = document.createElement('meta')
     el.setAttribute('name', 'description')
     return el
   }).setAttribute('content', text)
 
-  const path = window.location.pathname.replace(/\/+$/, '')
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase()
+  const url = SITE_URL + (path || '/')
   upsert('link[rel="canonical"]', () => {
     const el = document.createElement('link')
     el.setAttribute('rel', 'canonical')
     return el
-  }).setAttribute('href', SITE_URL + (path || '/'))
+  }).setAttribute('href', url)
+  upsert('meta[property="og:url"]', () => {
+    const el = document.createElement('meta')
+    el.setAttribute('property', 'og:url')
+    return el
+  }).setAttribute('content', url)
 
   // Pages that do not exist ask search engines not to list them.
   const robots = document.head.querySelector('meta[name="robots"]')

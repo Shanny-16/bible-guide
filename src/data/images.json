@@ -22,14 +22,16 @@
   },
   "ruth": {
     "file": "/img/people/ruth.jpg",
-    "title": "Dore Bible The Gleaners",
+    "title": "The Gleaners",
+    "alt": "Engraving of a woman kneeling to gather grain, with harvesters carrying sheaves and riders on camels behind her.",
     "author": "",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Dore_Bible_The_Gleaners.jpg"
   },
   "samson": {
     "file": "/img/people/samson.jpg",
-    "title": "Print; Prints",
+    "title": "Samson Carrying the Gates, from Dalziels' Bible Gallery",
+    "alt": "Engraving of Samson bent under the weight of the huge wooden gates he carries on his back.",
     "author": "Frederic Leighton",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Samson_Carrying_the_Gates_(Dalziels%27_Bible_Gallery)_MET_DP835635.jpg"
@@ -78,7 +80,8 @@
   },
   "jonah": {
     "file": "/img/people/jonah.jpg",
-    "title": "Dore jonah whale",
+    "title": "Jonah and the great fish",
+    "alt": "Engraving of Jonah pulling himself onto a rocky shore in rough water while a huge fish turns away behind him.",
     "author": "",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Dore_jonah_whale.jpg"
@@ -99,7 +102,8 @@
   },
   "isaiah": {
     "file": "/img/people/isaiah.jpg",
-    "title": "Gravure sur l'Ancien Testament",
+    "title": "The prophet Isaiah",
+    "alt": "Engraving of a hooded, bearded man kneeling on a flat rock under a cloudy sky, with water and distant hills behind him.",
     "author": "Gustave Doré",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Le_proph%C3%A8te_Isa%C3%AFe,_par_Gustave_Dor%C3%A9.jpg"
@@ -183,7 +187,8 @@
   },
   "peter": {
     "file": "/img/people/peter.jpg",
-    "title": "Gustave Doré - Jesus walks on the sea",
+    "title": "Jesus walks on the sea",
+    "alt": "Engraving of Jesus walking on the waves toward a small boat on a dark sea.",
     "author": "Gustave Doré",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Jesus_walks_on_the_sea.jpg"
@@ -211,21 +216,24 @@
   },
   "paul": {
     "file": "/img/people/paul.jpg",
-    "title": "Paul in Ephesus (Magicians burn their pagan books after their conversion by the Apostle Paul in Ephesus)/\"Of those who…",
+    "title": "Paul in Ephesus, as magicians burn their books",
+    "alt": "Engraving of Paul standing on a high step while men carry books to a fire below and burn them.",
     "author": "Gustave Doré",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Paul_in_Ephesus_(89485605).jpg"
   },
   "barnabas": {
     "file": "/img/people/barnabas.jpg",
-    "title": "Paul and Barnabas at Lystra MET DP133560",
+    "title": "Paul and Barnabas at Lystra",
+    "alt": "Painting of a crowd gathered at an altar to offer a sacrifice, while two men on the temple steps try to stop them, one tearing his clothes.",
     "author": "Jacob Pynas",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Paul_and_Barnabas_at_Lystra_MET_DP133560.jpg"
   },
   "timothy": {
     "file": "/img/people/timothy.jpg",
-    "title": "Saint Timothy (ortodox icon)",
+    "title": "Icon of Saint Timothy",
+    "alt": "Icon of Timothy with a halo, dark hair and a beard, holding a closed book against a gold background.",
     "author": "Unknown authorUnknown author",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Saint_Timothy.jpg"
@@ -247,13 +255,14 @@
   "ur": {
     "file": "/img/places/ur.jpg",
     "title": "Ancient ziggurat at Ali Air Base Iraq",
-    "author": "en:User:Hardnfast",
+    "author": "Hardnfast",
     "license": "CC BY 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Ancient_ziggurat_at_Ali_Air_Base_Iraq_2005.jpg"
   },
   "haran": {
     "file": "/img/places/haran.jpg",
-    "title": "One of some scanned slides, taken during a tour through the desert between Harran and Urfa in 1997. Due to irrigation -…",
+    "title": "Beehive-shaped houses at Harran",
+    "alt": "Photo of a village of mud-brick houses with cone-shaped roofs, and a tall tower behind.",
     "author": "Dosseman",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Harran_Beehive_houses_200.jpg"
@@ -261,27 +270,30 @@
   "hebron": {
     "file": "/img/places/hebron.jpg",
     "title": "Palestine, Hebron, Cave of the Patriarchs from the south.",
-    "author": "Utilisateur:Djampa - User:Djampa",
+    "author": "Djampa",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hebron_Cave_of_the_Patriarchs.jpg"
   },
   "bethel": {
     "file": "/img/places/bethel.jpg",
-    "title": "Given the fact that it was commissioned by Walters over a year before the publication of the Doré Bible, this drawing i…",
+    "title": "Study for Jacob's Dream",
+    "alt": "Drawing of Jacob asleep against a rock while angels stand along a long stairway that rises into light.",
     "author": "Gustave Doré",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_Study_for_%22Jacob%27s_Dream%22_-_Walters_371319.jpg"
   },
   "egypt": {
     "file": "/img/places/egypt.jpg",
-    "title": "All Giza Pyramids in one shot.",
+    "title": "The pyramids at Giza",
+    "alt": "Photo of the Giza pyramids rising from the desert under a clear blue sky.",
     "author": "Ricardo Liberato",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg"
   },
   "mount-sinai": {
     "file": "/img/places/mount-sinai.jpg",
-    "title": "Edward Thomas Daniell - Summit of Mount Sinai or Jebel Musa - B1977.14.4637 - Yale Center for British Art",
+    "title": "Summit of Mount Sinai, or Jebel Musa",
+    "alt": "Watercolor of a small stone building among bare rocks on the summit, with mountains stretching into the distance.",
     "author": "Edward Thomas Daniell",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Edward_Thomas_Daniell_-_Summit_of_Mount_Sinai_or_Jebel_Musa_-_B1977.14.4637_-_Yale_Center_for_British_Art.jpg"
@@ -330,22 +342,25 @@
   },
   "mount-carmel": {
     "file": "/img/places/mount-carmel.jpg",
-    "title": "Taken from the rooftop lookout of the Muhraqa Carmelite monastery. At the left (western) edge can be seen the coastal c…",
+    "title": "View from Mount Carmel",
+    "alt": "Wide photo looking down from a wooded slope over a broad valley of farm fields and towns.",
     "author": "Ian Scott",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_Western_Galilee_from_atop_Mount_Carmel_(20830397795).jpg"
   },
   "samaria": {
     "file": "/img/places/samaria.jpg",
-    "title": "Drone aerial view of the ancient acropolis of Samaria-Sebaste, capturing the ruins of the Roman Forum and Basilica buil…",
+    "title": "Ruins of ancient Samaria from the air",
+    "alt": "Aerial photo of stone wall foundations among trees and dirt paths.",
     "author": "Ywpark2003 Prof. Yong Woo Park",
     "license": "CC BY 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Drone_Aerial_View_of_the_Acropolis_and_Palace_Site_of_King_Omri_in_Samaria_Sebastia.jpg"
   },
   "nineveh": {
     "file": "/img/places/nineveh.jpg",
-    "title": "Nineveh. The Mashki Gate. Reconstructed. One of the fifteen gateways of ancient Nineveh. The lower portions of the ston…",
-    "author": "Photo by Fredarch.",
+    "title": "The rebuilt Mashki Gate at Nineveh",
+    "alt": "Photo of the rebuilt tan gate and wall of ancient Nineveh beside a modern road and a small park.",
+    "author": "Fredarch",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Nineveh_mashki_gate_from_west.JPG"
   },
@@ -379,14 +394,16 @@
   },
   "capernaum": {
     "file": "/img/places/capernaum.jpg",
-    "title": "blogged at blog.expedia.com.au/archive/2008/07/01/225.aspx Capernaum",
+    "title": "Synagogue ruins at Capernaum",
+    "alt": "Photo of stone columns standing in front of an old stone wall among the synagogue ruins.",
     "author": "James Emery from Douglasville, United States",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Capernaum_synagogue_ruins_0947_(507864661).jpg"
   },
   "samaria-sychar": {
     "file": "/img/places/samaria-sychar.jpg",
-    "title": "Nablus_jacob_well",
+    "title": "Jacob's Well, Nablus, 1912",
+    "alt": "Old black and white photo of broken stone columns among low plants, with two people and bare hills beyond.",
     "author": "Elmendorf, Dwight Lathrop",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Nablus_jacob_well_1912.jpg"
@@ -407,7 +424,8 @@
   },
   "damascus": {
     "file": "/img/places/damascus.jpg",
-    "title": "[The street called straight, Damascus, Holy Land, (i.e. Syria)] Title from the Detroit Publishing Co., catalogue J—fore…",
+    "title": "The Street called Straight, Damascus",
+    "alt": "Tinted old photo of a narrow street between houses, with people walking and riding and a minaret at the far end.",
     "author": "Detroit Photographic Company",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Street-called-Straight-Detroit.jpeg"
@@ -435,7 +453,8 @@
   },
   "corinth": {
     "file": "/img/places/corinth.jpg",
-    "title": "Ο Ναός του Απόλλωνα στην Κόρινθο",
+    "title": "The Temple of Apollo at Corinth",
+    "alt": "Photo of the stone columns still standing at the Temple of Apollo, under a blue sky.",
     "author": "Berthold Werner",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Korinth_BW_2017-10-10_10-55-28.jpg"
@@ -450,7 +469,7 @@
   "rome": {
     "file": "/img/places/rome.jpg",
     "title": "View of the Roman Forum from the Capitoline Museums in Rome.",
-    "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but pleas…",
+    "author": "Wolfgang Moroder",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Foro_Romano_Musei_Capitolini_Roma.jpg"
   },
@@ -512,7 +531,8 @@
   },
   "joseph": {
     "file": "/img/people/joseph.jpg",
-    "title": "Dore Bible Joseph Makes Himself Known to His Brethren",
+    "title": "Joseph Makes Himself Known to His Brethren",
+    "alt": "Engraving of Joseph in Egyptian dress, arms spread wide in a great pillared hall, as his brothers crowd and kneel around him.",
     "author": "",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Dore_Bible_Joseph_Makes_Himself_Known_to_His_Brethren.jpg"
@@ -540,14 +560,16 @@
   },
   "miriam": {
     "file": "/img/people/miriam.jpg",
-    "title": "Miriam and Aaron complain against Moses, engraving from \"The Bible and Its Story Taught by One Thousand Picture Lessons…",
+    "title": "Miriam and Aaron complain against Moses",
+    "alt": "Engraving of four people in long robes talking in a camp, with tents and mountains behind them.",
     "author": "illustrators of \"The Bible and Its Story Taught by One Thousand Picture Lessons…",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Miriam_and_Aaron_complain_against_Moses.jpg"
   },
   "joshua": {
     "file": "/img/people/joshua.jpg",
-    "title": "Dore joshua sun",
+    "title": "Joshua and the sun over the battle",
+    "alt": "Engraving of an army on horseback on a hillside as rays of light break through dark clouds.",
     "author": "",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Dore_joshua_sun.jpg"

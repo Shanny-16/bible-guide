@@ -5,7 +5,8 @@ import type { SectionId } from '../data/books'
 import { CHARACTERS } from '../data/characters'
 import { PEOPLE } from '../data/people'
 import { PLACES } from '../data/places'
-import { aliasFor, normalizeForSearch } from './search'
+import { bookNamed, needlesFor, normalizeForSearch, parseTypedReference } from './search'
+import type { TypedReference } from './search'
 
 export type SearchHit = {
   kind: 'book' | 'person' | 'place' | 'character'
@@ -21,21 +22,16 @@ export type SearchHit = {
 }
 
 export interface GlobalSearchResults {
+  /** Set when the query is a reference such as "John 3:16"; the lists are then empty. */
+  reference: TypedReference | null
   books: SearchHit[]
   people: SearchHit[]
   places: SearchHit[]
 }
 
 const MIN_QUERY_LENGTH = 2
-const MAX_PER_GROUP = 6
 
-const EMPTY: GlobalSearchResults = { books: [], people: [], places: [] }
-
-/** All the strings a query should be matched against (the query itself plus any alias). */
-function needlesFor(query: string): string[] {
-  const alias = aliasFor(query)
-  return alias ? [query, alias] : [query]
-}
+const EMPTY: GlobalSearchResults = { reference: null, books: [], people: [], places: [] }
 
 /** Where (start, end) the query matches inside the visible title, for highlighting. Null if it doesn't. */
 export function findMatchRange(title: string, rawQuery: string): [number, number] | null {
@@ -66,10 +62,9 @@ function rank(name: string, short: string[], long: string[], needles: string[]):
   return null
 }
 
-function sortAndTrim(scored: Array<{ hit: SearchHit; score: number; order: number }>): SearchHit[] {
+function sortHits(scored: Array<{ hit: SearchHit; score: number; order: number }>): SearchHit[] {
   return scored
     .sort((a, b) => a.score - b.score || a.order - b.order)
-    .slice(0, MAX_PER_GROUP)
     .map((s) => ({ ...s.hit, score: s.score }))
 }
 
@@ -95,7 +90,7 @@ function searchBooks(needles: string[]): SearchHit[] {
       scored.push({ hit: bookHit, score: bookScore, order })
     }
   })
-  return sortAndTrim(scored)
+  return sortHits(scored)
 }
 
 function searchPeople(needles: string[]): SearchHit[] {
@@ -105,7 +100,7 @@ function searchPeople(needles: string[]): SearchHit[] {
     if (score === null) return
     scored.push({ hit: { kind: 'person', slug: p.slug, title: p.name, hint: p.tagline, href: `/people/${p.slug}` }, score, order })
   })
-  return sortAndTrim(scored)
+  return sortHits(scored)
 }
 
 function searchPlaces(needles: string[]): SearchHit[] {
@@ -115,12 +110,35 @@ function searchPlaces(needles: string[]): SearchHit[] {
     if (score === null) return
     scored.push({ hit: { kind: 'place', slug: p.slug, title: p.name, hint: p.tagline, href: `/places/${p.slug}` }, score, order })
   })
-  return sortAndTrim(scored)
+  return sortHits(scored)
+}
+
+/** "King David" or "apostle Paul": the entries named by one of the words. */
+function namedByOneWord(search: (needles: string[]) => SearchHit[], query: string): SearchHit[] {
+  const words = query.split(' ').filter((w) => w.length >= 3 && w !== 'the' && w !== 'and')
+  const isNamed = (hit: SearchHit) => normalizeForSearch(hit.title).split(/[^a-z']+/).some((w) => words.includes(w))
+  return search(words).filter((hit) => hit.kind !== 'character' && isNamed(hit))
 }
 
 export function globalSearch(rawQuery: string): GlobalSearchResults {
   const query = normalizeForSearch(rawQuery)
   if (query.length < MIN_QUERY_LENGTH) return EMPTY
+  const reference = parseTypedReference(query)
+  if (reference) return { ...EMPTY, reference }
+
+  const searches = [searchBooks, searchPeople, searchPlaces]
   const needles = needlesFor(query)
-  return { books: searchBooks(needles), people: searchPeople(needles), places: searchPlaces(needles) }
+  let [books, people, places] = searches.map((search) => search(needles))
+  // The whole phrase is not in any name: an entry named by one of its words goes ahead of mentions in the text.
+  if (query.includes(' ') && ![...books, ...people, ...places].some((hit) => (hit.score ?? 99) < 2)) {
+    ;[books, people, places] = [books, people, places].map((hits, i) => {
+      const named = namedByOneWord(searches[i], query)
+      return [...named, ...hits.filter((hit) => !named.some((n) => n.slug === hit.slug))]
+    })
+  }
+  if (books.length + people.length + places.length === 0) {
+    const book = bookNamed(query)
+    if (book) books = searchBooks([normalizeForSearch(book.name)]).slice(0, 1)
+  }
+  return { reference: null, books, people, places }
 }

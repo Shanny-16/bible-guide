@@ -28,7 +28,7 @@ export function ContextCard({ slug, section }: ContextCardProps) {
       </div>
       <div className={`flex max-w-[40rem] items-start gap-3 rounded-card border-l-4 ${colors.borderSolid} bg-white p-4`}>
         <GlobeIcon className={`mt-0.5 h-5 w-5 shrink-0 ${colors.text}`} />
-        <p className="text-[16px] leading-relaxed text-ink sm:text-[17px]">{text}</p>
+        <p className="text-[1rem] leading-relaxed text-ink sm:text-[1.0625rem]">{text}</p>
       </div>
     </div>
   )

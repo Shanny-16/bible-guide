@@ -8,11 +8,11 @@ import { DEFAULT_VERSION } from '../data/links'
 import type { TextTranslation } from './bibleText'
 import { DEFAULT_TEXT_TRANSLATION } from './bibleText'
 
-const READ_KEY = 'bg.read'
+export const READ_KEY = 'bg.read'
 const VERSION_KEY = 'bg.version'
 const TEXT_VERSION_KEY = 'bg.textVersion'
 const INSTALL_DISMISSED_KEY = 'bg.installDismissed'
-const NOTE_PREFIX = 'bg.notes.'
+export const NOTE_PREFIX = 'bg.notes.'
 const noteKey = (slug: string) => `${NOTE_PREFIX}${slug}`
 
 // Fired whenever this tab changes storage, so every hook instance stays in sync.
